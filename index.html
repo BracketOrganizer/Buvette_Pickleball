@@ -1224,7 +1224,7 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc, query, where, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -1260,38 +1260,50 @@ function debounceSauvegarde() {
     mettreAJourStatutSauvegarde({ message: '⏳ Sauvegarde...', classe: 'saving' });
     saveTimeout = setTimeout(() => sauvegarderDonnees(), 1000);
 }
+const LISTES_DOC = ['apports','boissons','achats','ventes','remboursements','offerts'];
+let baseListes = {};   // dernière version SERVEUR connue de chaque liste : sert à n'envoyer que ce que CE poste a changé
+function memoriserBase(d) { LISTES_DOC.forEach(k => { baseListes[k] = JSON.parse(JSON.stringify((d && d[k]) || [])); }); }
+function indexerListe(l) {
+    const c = {}, m = new Map();
+    (l || []).forEach(x => { const b = (x && x.id !== undefined) ? 'i' + x.id : 'j' + JSON.stringify(x); c[b] = (c[b] || 0) + 1; m.set(b + '#' + c[b], x); });
+    return m;
+}
 async function sauvegarderDonnees() {
     if (isSaving || !db || (!isAdmin && !isSaisie)) return;
     isSaving = true;
     try {
-        if (isAdmin) {
-            trierDonneesParDate();
-            await setDoc(doc(db, "buvette", "data"), data);
-        } else {
-            // Vendeur : n'écrit QUE les ventes (les règles Firestore refusent tout autre changement)
-            // Vendeur : on n'envoie QUE ses changements (ajouts / suppressions / modifs), appliqués sur la liste fraîche du serveur.
-            // Un téléphone resté longtemps en veille ne peut donc plus écraser les ventes des autres.
-            const cle = x => JSON.stringify(x);
-            const base = new Map(ventesBase.map(v => [v.id, cle(v)]));
-            const loc = new Map(data.ventes.map(v => [v.id, v]));
-            const ref = doc(db, "buvette", "data");
-            let fusion = [];
-            await runTransaction(db, async (tx) => {
-                const snap = await tx.get(ref);
-                let srv = ((snap.exists() && snap.data().ventes) || []).filter(v => !(base.has(v.id) && !loc.has(v.id)));
-                const idx = new Map(srv.map((v, i) => [v.id, i]));
-                loc.forEach((v, id) => {
-                    if (!base.has(id)) { if (!idx.has(id)) srv.push(v); }
-                    else if (base.get(id) !== cle(v) && idx.has(id)) srv[idx.get(id)] = v;
+        // Jamais d'écrasement du document entier : on lit la version fraîche du serveur et on n'y applique que
+        // les changements faits sur CE poste (ajouts / suppressions / modifications). Un poste périmé ou vide ne peut plus rien effacer.
+        // Vendeur : uniquement la liste des ventes (comme l'imposent les règles Firestore).
+        const cles = isAdmin ? LISTES_DOC : ['ventes'];
+        const ref = doc(db, "buvette", "data");
+        let resultat = {};
+        await runTransaction(db, async (tx) => {
+            const snap = await tx.get(ref);
+            const srvData = snap.exists() ? snap.data() : {};
+            const maj = {}; resultat = {};
+            cles.forEach(k => {
+                const base = indexerListe(baseListes[k]), loc = indexerListe(data[k]), srv = indexerListe(srvData[k]);
+                base.forEach((x, cle) => { if (!loc.has(cle)) srv.delete(cle); });
+                loc.forEach((x, cle) => {
+                    if (!base.has(cle)) {
+                        let kk = cle;
+                        while (srv.has(kk) && JSON.stringify(srv.get(kk)) !== JSON.stringify(x)) kk += '+';
+                        if (!srv.has(kk)) srv.set(kk, x);
+                    } else if (JSON.stringify(base.get(cle)) !== JSON.stringify(x) && srv.has(cle)) srv.set(cle, x);
                 });
-                srv.sort((a, b) => new Date(b.date) - new Date(a.date));
-                tx.set(ref, { ventes: srv }, { merge: true });
-                fusion = srv;
+                let liste = [...srv.values()];
+                if (liste.some(x => x && x.date)) liste.sort((p, q) => new Date(q.date) - new Date(p.date));
+                maj[k] = liste; resultat[k] = liste;
             });
-            data.ventes = fusion; ventesBase = JSON.parse(JSON.stringify(fusion));
-        }
+            if (isAdmin) maj.derniereEcriture = { par: (currentUser && currentUser.email) || '?', le: new Date().toISOString() };
+            maj.majLe = serverTimestamp();   // marque de version : permet aux règles Firestore (clientAJour) de refuser les anciennes versions de l'appli
+            tx.set(ref, maj, { merge: true });
+        });
+        cles.forEach(k => { data[k] = resultat[k]; baseListes[k] = JSON.parse(JSON.stringify(resultat[k])); });
         mettreAJourStatutSauvegarde({ message: '✓ Sauvegardé', classe: '' });
     } catch(e) {
+        console.error('Erreur sauvegarde:', e);
         mettreAJourStatutSauvegarde({ message: '❌ Erreur sauvegarde', classe: 'error' });
         setTimeout(() => mettreAJourStatutSauvegarde({ message: '✓ Sauvegardé', classe: '' }), 3000);
     } finally { isSaving = false; }
@@ -1304,7 +1316,7 @@ async function startRealtimeSync() {
         unsubscribeSnapshot = onSnapshot(doc(db, "buvette", "data"), (snap) => {
             if (snap.exists()) {
                 data = { ...data, ...snap.data() };
-                ventesBase = JSON.parse(JSON.stringify(snap.data().ventes || []));
+                memoriserBase(snap.data());
                 if (vueCumulee) afficherVueCumulee(); else afficherToutesLesDonnees();
                 mettreAJourSelects();
                 mettreAJourStatutSauvegarde({ message: '✓ Synchronisé', classe: '' });
