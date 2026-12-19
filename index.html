@@ -8,202 +8,695 @@
   }
 </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#08493c">
     <title>Bar du Pickleball de Mauves</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f7f3ee; min-height: 100vh; padding: 10px; }
-        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); padding: 15px; }
-        h1 { color: #667eea; text-align: center; margin-bottom: 15px; }
-        h2 { margin-bottom: 15px; }
-        .top-bar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
-        .save-status { background: #27ae60; color: white; padding: 8px 12px; border-radius: 15px; font-size: 12px; font-weight: 600; transition: all 0.3s ease; }
-        .save-status.saving { background: #f39c12; }
-        .save-status.error { background: #e74c3c; }
-        .tabs { display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; }
-        .tab { padding: 12px 16px; background: #667eea; border: none; border-radius: 8px; cursor: pointer; color: white; white-space: nowrap; flex-shrink: 0; font-size: 14px; }
-        .tab.active { background: #2ecc71; }
-        .section { display: none; }
-        .form-group { margin-bottom: 12px; }
-        label { display: block; margin-bottom: 5px; font-weight: 600; }
-        input, select { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
-        button { background: #667eea; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; width: 100%; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
-        .btn-small { padding: 10px 14px; width: auto; }
-        .btn-success { background: #27ae60; }
-        .btn-danger { background: #e74c3c; }
-        .btn-print { background: #3498db; }
-        .btn-warning { background: #f39c12; }
-        .btn-info { background: #17a2b8; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background: #667eea; color: white; cursor: pointer; user-select: none; }
-        .sort-indicator { margin-left: 5px; font-size: 12px; }
-        .action-icons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-        .icon-btn { background: none; border: none; font-size: 18px; cursor: pointer; padding: 8px; border-radius: 6px; }
-        .edit-btn { color: #f39c12; }
-        .delete-btn { color: #e74c3c; }
-        .cancel-btn { color: #95a5a6; }
-        /* Bouton valider mobile — vert, visible, tactile */
-        .validate-btn {
-            background: #27ae60;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            display: none;
-            width: auto;
-            margin: 0;
-            min-width: 48px;
-            min-height: 44px;
-            touch-action: manipulation;
-        }
-        .mobile-table { overflow-x: auto; }
-        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 15px 0; }
-        .summary-card { background: #667eea; color: white; padding: 15px; border-radius: 8px; text-align: center; }
-        .edit-input { width: 100%; padding: 8px; border: 2px solid #f39c12; border-radius: 4px; font-size: 16px; }
-        .edit-date { width: 100%; padding: 6px; border: 2px solid #f39c12; border-radius: 4px; font-size: 16px; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        #visitorModal { z-index: 10000 !important; }
-        .modal-content { background: white; padding: 20px; border-radius: 10px; max-width: 400px; width: 90%; text-align: center; }
-        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
-        .stock-card { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 15px; margin-bottom: 10px; }
-        .stock-low { background: #fff3cd; border-color: #ffeaa7; }
-        .stock-out { background: #f8d7da; border-color: #f5c6cb; }
-        @media print { .no-print { display: none !important; } body { background: white !important; } .container { box-shadow: none !important; } }
-        :root { --bar-ink2:#3d3020; --bar-ylw:#d4890a; --bar-grn:#1e8c45; --bar-grn2:#145e2e; --bar-bdr:#d4c9b5; --bar-s0:#fff; --bar-s1:#f0ebe2; --bar-muted:#7a6a50; }
-        /* LOGIN SCREEN */
-        #loginScreen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; background:#3d3020; position:fixed; inset:0; z-index:9999; }
-        .login-box { background:#fff; border-radius:16px; padding:32px; width:100%; max-width:400px; box-shadow:0 8px 40px rgba(0,0,0,.4); }
-        .login-brand { font-family:'Oswald',sans-serif; font-size:26px; letter-spacing:2px; color:#d4890a; text-align:center; margin-bottom:4px; }
-        .login-sub { text-align:center; font-size:13px; color:#7a6a50; margin-bottom:24px; }
-        .login-form { display:flex; flex-direction:column; gap:12px; }
-        .login-form label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:#7a6a50; margin-bottom:4px; }
-        .login-form input { width:100%; padding:10px 13px; background:#f0ebe2; border:1.5px solid #d4c9b5; border-radius:8px; font-family:'Exo 2',sans-serif; font-size:14px; color:#1a1410; outline:none; box-sizing:border-box; }
-        .login-form input:focus { border-color:#1e8c45; }
-        .btn-login-main { width:100%; padding:12px; border:none; border-radius:8px; background:#1e8c45; color:#fff; font-family:'Oswald',sans-serif; font-size:16px; letter-spacing:.8px; cursor:pointer; text-transform:uppercase; transition:background .15s; }
-        .btn-login-main:hover { background:#145e2e; }
-        .btn-google-bar { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:10px; background:#f0ebe2; border:1.5px solid #d4c9b5; border-radius:8px; font-family:'Exo 2',sans-serif; font-size:14px; font-weight:600; color:#1a1410; cursor:pointer; transition:background .15s; }
-        .btn-google-bar:hover { background:#e8e1d5; }
-        .login-divider { text-align:center; font-size:12px; color:#b0a090; position:relative; margin:2px 0; }
-        .login-divider::before, .login-divider::after { content:''; position:absolute; top:50%; width:42%; height:1px; background:#d4c9b5; }
-        .login-divider::before { left:0; } .login-divider::after { right:0; }
-        .btn-visitor-login { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:10px; border-radius:8px; border:1.5px solid #4a7090; background:linear-gradient(135deg,#1a2a40,#2a3d56); color:#7adcff; font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:.6px; text-transform:uppercase; cursor:pointer; transition:all .2s; }
-        .btn-visitor-login:hover { border-color:#7adcff; }
-        #loginMsg { text-align:center; font-size:13px; min-height:18px; margin-bottom:10px; color:#e74c3c; }
-        /* NAV BAR */
-        .nav-bar { background:#3d3020; color:#fff; padding:0 16px; height:54px; display:none; align-items:center; gap:12px; position:sticky; top:0; z-index:200; box-shadow:0 3px 16px rgba(0,0,0,.3); }
-        .nav-brand { font-family:'Oswald',sans-serif; font-size:20px; letter-spacing:2px; color:#ffd080; flex-shrink:0; }
-        .nav-select-wrap { flex:1; max-width:260px; }
-        .nav-select { width:100%; padding:7px 30px 7px 12px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:8px; color:#fff; font-family:'Exo 2',sans-serif; font-size:14px; font-weight:600; cursor:pointer; outline:none; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
-        .nav-select option { background:#3d3020; color:#fff; }
-        .nav-user { font-size:12px; color:rgba(255,255,255,.65); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
-        .nav-r { margin-left:auto; display:flex; gap:8px; align-items:center; }
-        .nav-btn { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:#fff; padding:5px 12px; border-radius:6px; cursor:pointer; font-family:'Exo 2',sans-serif; font-size:12px; font-weight:600; transition:background .15s; white-space:nowrap; }
-        .nav-btn:hover { background:rgba(255,255,255,.22); }
-        /* Vendeur : cacher les options non-ventes dans le select */
-        .saisie-mode .nav-select option:not([value="ventes"]) { display:none !important; }
-        /* readonly : on bloque uniquement les boutons d'action de l'appli, pas la navigation ni la connexion */
-        .readonly-mode .section button { opacity:0.5; pointer-events:none; }
-        .readonly-mode .section input,
-        .readonly-mode .section select { opacity:0.5; pointer-events:none; }
-        /* Exceptions : les onglets restent cliquables en lecture seule */
-        .readonly-mode .tabs button { opacity:1 !important; pointer-events:auto !important; }
-        /* La top-bar, les modals et le loginPanel restent toujours actifs */
-        .top-bar button, .top-bar input { pointer-events:auto !important; opacity:1 !important; }
-        #loginPanel, #loginPanel * { pointer-events:auto !important; opacity:1 !important; }
-        .modal, .modal * { pointer-events:auto !important; opacity:1 !important; }
-        /* Vendeur : seul l'onglet Ventes est accessible */
-        .saisie-mode .nav-select option:not([value="ventes"]) { display:none !important; }
-        /* Budget */
+/* ============================================================
+   Bar du Pickleball — thème "terrain"
+   Vert terrain + balle jaune optique + ambre bière
+   ============================================================ */
+:root {
+    --court: #0c6b58;
+    --court-deep: #08493c;
+    --court-ink: #0a2f27;
+    --ball: #d8ef3c;
+    --ball-deep: #a9c20f;
+    --amber: #f2a61f;
+    --paper: #eff3ec;
+    --card: #ffffff;
+    --line: #dce4d8;
+    --ink: #14261f;
+    --muted: #5d6e65;
+    --danger: #d9483b;
+    --ok: #1e8c45;
+    --info: #2b7fa8;
+    --display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    font-family: var(--body);
+    color: var(--ink);
+    background: var(--paper);
+    min-height: 100vh;
+    min-height: 100dvh;
+    line-height: 1.45;
+}
+h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.01em; color: var(--court-ink); }
+h2 { font-size: 26px; font-weight: 800; margin-bottom: 18px; line-height: 1.15; }
+h3 { font-size: 17px; font-weight: 700; }
+
+/* ---------- Conteneur & sections ---------- */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 0 40px; }
+.section {
+    display: none;
+    background: var(--card);
+    border-radius: 22px;
+    margin: 18px 16px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(10,47,39,.06), 0 10px 30px -12px rgba(10,47,39,.18);
+    animation: sectionIn .22s ease-out;
+}
+@keyframes sectionIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.section > h3 { margin: 30px 0 4px; color: var(--muted); font-size: 15px; font-weight: 700; }
+
+/* ---------- Formulaires ---------- */
+.form-group { margin-bottom: 14px; max-width: 560px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--court-ink); }
+input, select {
+    width: 100%;
+    padding: 13px 14px;
+    min-height: 48px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #f6f8f4;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+}
+input:focus, select:focus { outline: none; border-color: var(--court); background: #fff; box-shadow: 0 0 0 4px rgba(12,107,88,.15); }
+select { appearance: none; -webkit-appearance: none; padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%230c6b58' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; }
+input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+/* Sélecteur de quantité (+ / −) */
+.stepper { display: flex; align-items: stretch; gap: 8px; }
+.stepper input { text-align: center; font-family: var(--display); font-weight: 800; font-size: 22px; flex: 1; min-width: 0; }
+.stepper .step-btn { width: 52px; min-height: 48px; padding: 0; margin: 0; flex: none; border-radius: 12px;
+    background: #e6efe1; color: var(--court-deep); font-size: 26px; font-weight: 700; line-height: 1; box-shadow: none; }
+.stepper .step-btn:active { background: var(--ball); }
+
+/* ---------- Boutons ---------- */
+button {
+    font-family: var(--body);
+    background: var(--court);
+    color: #fff;
+    padding: 14px 18px;
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    touch-action: manipulation;
+    transition: transform .08s, box-shadow .08s, background .15s, filter .15s;
+}
+button:hover { filter: brightness(1.06); }
+button:active { transform: translateY(1px); }
+button:focus-visible, a:focus-visible, .tabs-nav button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.btn-small { padding: 10px 16px; width: auto; min-height: 44px; }
+.btn-success { background: var(--ok); }
+.btn-danger { background: var(--danger); }
+.btn-print { background: var(--info); }
+.btn-warning { background: var(--amber); color: var(--court-ink); }
+.btn-info { background: var(--info); }
+
+/* Action principale de chaque page : balle jaune, effet "touche enfoncée" */
+.section > button:not(.btn-small) {
+    max-width: 560px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--ball);
+    color: var(--court-ink);
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    min-height: 54px;
+    margin-top: 6px;
+    box-shadow: 0 4px 0 var(--ball-deep);
+}
+.section > button:not(.btn-small):hover { filter: none; background: #e2f550; }
+.section > button:not(.btn-small):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ball-deep); }
+
+/* ---------- Tableaux (bureau) ---------- */
+.mobile-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; margin-top: 12px; background: #fff; }
+table { width: 100%; border-collapse: collapse; margin: 0; }
+th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { background: #eaf1e5; color: var(--court-ink); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; user-select: none; }
+th.no-print { cursor: default; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background .12s; }
+tbody tr:hover { background: #f5f9f1; }
+.sort-indicator { margin-left: 4px; font-size: 11px; color: var(--court); }
+
+.action-icons { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.icon-btn { background: none; color: inherit; border: none; font-size: 17px; cursor: pointer; padding: 0; margin: 0; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn:hover { background: #eef3ea; filter: none; }
+.edit-btn { color: #c97d06; }
+.delete-btn { color: var(--danger); }
+.cancel-btn { color: var(--muted); }
+.validate-btn {
+    background: var(--ok); color: #fff; border: none; border-radius: 999px;
+    padding: 0 18px; font-size: 15px; font-weight: 800; cursor: pointer;
+    display: none; width: auto; margin: 0; min-width: 48px; min-height: 42px; touch-action: manipulation;
+}
+.edit-input, .edit-date { width: 100%; padding: 8px 10px; min-height: 42px; border: 2px solid var(--amber); border-radius: 10px; font-size: 16px; background: #fffaf0; }
+
+/* ---------- Cartes de synthèse ---------- */
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 6px 0 22px; }
+.summary-card {
+    background: #fff; color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px 16px 14px 20px; text-align: left;
+    position: relative; --accent: #cfd9ca;
+}
+.summary-card::before, .stock-card::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 0 5px 5px 0; background: var(--accent); }
+.summary-card h3 { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; letter-spacing: 0; }
+.summary-card p { font-family: var(--display); font-size: 27px; font-weight: 800; color: var(--court-ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.summary-card small { display: block; margin-top: 6px; font-size: 11.5px !important; line-height: 1.35; color: var(--muted); }
+
+/* Bilan : les deux chiffres qui comptent passent devant */
+#bilan .summary-card:nth-child(1) { --accent: var(--ok); }
+#bilan .summary-card:nth-child(2) { --accent: var(--danger); }
+#bilan .summary-card:nth-child(3) { --accent: var(--ok); }
+#bilan .summary-card:nth-child(4) { --accent: var(--amber); }
+#bilan .summary-card:nth-child(9),
+#bilan .summary-card:nth-child(8) { grid-column: span 2; padding: 20px; border: 0; }
+#bilan .summary-card:nth-child(9)::before, #bilan .summary-card:nth-child(8)::before { display: none; }
+#bilan .summary-card:nth-child(9) { order: -2; background: var(--court-deep); color: #fff; position: relative; overflow: hidden; }
+#bilan .summary-card:nth-child(9) h3, #bilan .summary-card:nth-child(9) small { color: rgba(255,255,255,.72); }
+#bilan .summary-card:nth-child(9) p { color: var(--ball); font-size: 40px; }
+#bilan .summary-card:nth-child(9)::after { content: ''; position: absolute; right: -28px; top: -28px; width: 120px; height: 120px; border-radius: 50%; border: 3px solid rgba(255,255,255,.14); }
+#bilan .summary-card:nth-child(8) { order: -1; background: var(--ball); }
+#bilan .summary-card:nth-child(8) h3, #bilan .summary-card:nth-child(8) small { color: rgba(10,47,39,.72); }
+#bilan .summary-card:nth-child(8) p { font-size: 40px; }
+
+/* Stock */
+#stock .summary-card:nth-child(2) { --accent: var(--ok); }
+#stock .summary-card:nth-child(3) { --accent: var(--danger); }
+#listeStock { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
+.stock-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 14px 22px; margin: 0; position: relative; --accent: var(--ok); }
+.stock-card > div { flex-wrap: wrap; gap: 10px 14px; }
+.stock-card > div > div:first-child { flex: 1 1 190px; min-width: 0; }
+.stock-card > div > div:last-child { margin-left: auto; }
+.stock-card h4 { font-family: var(--display); font-size: 18px; color: var(--court-ink); }
+.stock-card p { font-variant-numeric: tabular-nums; }
+.stock-low { background: #fff8e8; border-color: #f4dfa9; --accent: var(--amber); }
+.stock-out { background: #fdf0ee; border-color: #f2c9c3; --accent: var(--danger); }
+
+/* ---------- Panneaux (Utilisateurs) ---------- */
+.panel { background: #f4f7f1; border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+.panel h3 { margin-bottom: 10px; color: var(--court-ink); }
+.panel-visitor { background: #e8f2f7; border-color: #c4dde9; }
+.panel-hint { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.code-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.code-chip { background: #fff; border: 2px solid #c4dde9; border-radius: 12px; padding: 8px 20px; font-family: var(--display); font-size: 26px; font-weight: 800; letter-spacing: 6px; color: var(--info); font-variant-numeric: tabular-nums; }
+.msg-ok { margin-top: 8px; font-size: 13px; color: var(--ok); min-height: 16px; }
+.user-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+.user-form .form-group { margin: 0; max-width: none; }
+.user-form button { margin: 0; white-space: nowrap; }
+#addUserMsg { margin-top: 8px; font-size: 13px; text-align: center; min-height: 16px; }
+#usersList { overflow-x: auto; }
+#usersList table { font-size: 14px; }
+#usersList button { width: auto; min-height: 38px; padding: 6px 12px; margin: 0; font-size: 13px; }
+
+/* ---------- Modales ---------- */
+.modal { display: none; position: fixed; inset: 0; background: rgba(8,40,32,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 16px; }
+#visitorModal { z-index: 10000 !important; }
+.modal-content { background: #fff; padding: 26px 22px 22px; border-radius: 22px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+.modal-content h3 { margin-bottom: 8px; font-size: 20px; }
+.modal-buttons { display: flex; gap: 10px; margin-top: 20px; justify-content: center; flex-wrap: wrap; }
+.modal-buttons button { flex: 1 1 140px; margin: 0; }
+
+/* ---------- Barre du haut (statut sauvegarde, masquée par défaut) ---------- */
+.top-bar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+.save-status { background: var(--ok); color: #fff; padding: 8px 12px; border-radius: 15px; font-size: 12px; font-weight: 600; transition: all .3s ease; }
+.save-status.saving { background: var(--amber); color: var(--court-ink); }
+.save-status.error { background: var(--danger); }
+
+/* ============================================================
+   ÉCRAN DE CONNEXION — un terrain vu de dessus
+   ============================================================ */
+#loginScreen {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; padding: 28px 20px; overflow-y: auto;
+    background: var(--court);
+}
+#loginScreen::before, #loginScreen::after { content: ''; position: absolute; pointer-events: none; }
+#loginScreen::before { inset: 14px; border: 3px solid rgba(255,255,255,.32); border-radius: 6px; }
+#loginScreen::after {
+    inset: 14px;
+    --l: rgba(255,255,255,.32);
+    background:
+        linear-gradient(var(--l), var(--l)) 0 36% / 100% 3px no-repeat,
+        linear-gradient(var(--l), var(--l)) 0 64% / 100% 3px no-repeat,
+        linear-gradient(var(--l), var(--l)) 50% 0 / 3px 36% no-repeat,
+        linear-gradient(var(--l), var(--l)) 50% 100% / 3px 36% no-repeat,
+        repeating-linear-gradient(90deg, rgba(255,255,255,.9) 0 8px, transparent 8px 16px) 0 50% / 100% 2px no-repeat;
+    opacity: .7;
+}
+.login-box {
+    position: relative; z-index: 1;
+    background: #fff; border-radius: 26px;
+    margin: auto; width: 100%; max-width: 410px;
+    padding: 50px 28px 26px;
+    box-shadow: 0 30px 70px -20px rgba(0,0,0,.5);
+}
+.login-ball { position: absolute; left: 50%; top: -34px; width: 72px; height: 72px; margin-left: -36px; filter: drop-shadow(0 8px 6px rgba(0,0,0,.28)); animation: ballDrop .9s cubic-bezier(.3,.7,.4,1) both; }
+@keyframes ballDrop {
+    0% { transform: translateY(-120px) rotate(-120deg); opacity: 0; }
+    55% { transform: translateY(0) rotate(0); opacity: 1; }
+    72% { transform: translateY(-16px); }
+    88% { transform: translateY(0); }
+    94% { transform: translateY(-4px); }
+    100% { transform: translateY(0); }
+}
+.login-brand { font-family: var(--display); font-size: 31px; font-weight: 800; color: var(--court-deep); text-align: center; line-height: 1.05; letter-spacing: -.02em; }
+.login-sub { text-align: center; font-size: 14px; color: var(--muted); margin: 6px 0 22px; }
+.login-form { display: flex; flex-direction: column; gap: 14px; }
+.login-form label { margin-bottom: 6px; }
+.login-form input { font-size: 16px; }
+.btn-login-main {
+    width: 100%; margin: 4px 0 0; border: none; border-radius: 12px; min-height: 54px;
+    background: var(--ball); color: var(--court-ink);
+    font-family: var(--display); font-size: 18px; font-weight: 800;
+    box-shadow: 0 4px 0 var(--ball-deep);
+}
+.btn-login-main:hover { background: #e2f550; filter: none; }
+.btn-login-main:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ball-deep); }
+.btn-google-bar { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0; background: #fff; border: 1.5px solid var(--line); color: var(--ink); font-weight: 600; font-size: 15px; }
+.btn-google-bar:hover { background: #f4f7f1; filter: none; }
+.login-divider { text-align: center; font-size: 13px; color: #98a79f; position: relative; }
+.login-divider::before, .login-divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--line); }
+.login-divider::before { left: 0; } .login-divider::after { right: 0; }
+.btn-visitor-login { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0; background: transparent; border: 1.5px solid var(--court); color: var(--court); font-size: 15px; font-weight: 700; }
+.btn-visitor-login:hover { background: #eef5f1; filter: none; }
+.visitor-form { flex-direction: column; gap: 10px; }
+.visitor-code { text-align: center; font-family: var(--display); font-size: 32px !important; font-weight: 800; letter-spacing: 12px; padding: 12px 8px !important; background: #f6f8f4; }
+.btn-visitor-go { margin: 0; background: var(--court); color: #fff; }
+.btn-ghost { margin: 0; background: transparent; color: var(--muted); border: 1.5px solid var(--line); font-weight: 600; font-size: 15px; }
+#loginMsg { text-align: center; font-size: 14px; min-height: 20px; margin-bottom: 8px; color: var(--danger); }
+#visitorCodeMsg2 { font-size: 13px; color: var(--danger); min-height: 16px; text-align: center; }
+
+/* ============================================================
+   BARRE DE NAVIGATION
+   ============================================================ */
+.nav-bar {
+    display: none; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 18px 0;
+    background: var(--court-deep); color: #fff;
+    position: sticky; top: 0; z-index: 200;
+    box-shadow: 0 6px 20px -8px rgba(8,40,32,.55);
+}
+.brand-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nav-brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--display); font-size: 21px; font-weight: 800; letter-spacing: -.01em; color: #fff; flex-shrink: 0; }
+.nav-brand svg { width: 34px; height: 34px; flex: none; }
+.nav-select-wrap { display: none; }
+.nav-user { font-size: 12px; color: rgba(255,255,255,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; margin-left: auto; }
+.nav-user { line-height: 1.9; }
+.nav-user span { padding: 4px 12px !important; font-family: var(--body); display: inline-block; line-height: 1.4; }
+.nav-r { display: flex; gap: 8px; align-items: center; }
+.nav-btn { width: auto; margin: 0; min-height: 38px; padding: 6px 14px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); color: #fff; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.nav-btn:hover { background: rgba(255,255,255,.22); filter: none; }
+
+/* Onglets : barre horizontale (bureau) → barre du bas (mobile) */
+.tabs-nav { flex: 1 0 100%; display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 12px; scrollbar-width: none; }
+.tabs-nav::-webkit-scrollbar { display: none; }
+.tabs-nav button { flex: none; width: auto; min-height: 42px; margin: 0; padding: 8px 16px; display: inline-flex; align-items: center; gap: 9px; background: rgba(255,255,255,.09); color: rgba(255,255,255,.88); border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: none; }
+.tabs-nav button:hover { background: rgba(255,255,255,.18); filter: none; }
+.tabs-nav button.on { background: var(--ball); color: var(--court-ink); font-weight: 800; }
+.tabs-nav button[hidden] { display: none; }
+body.no-tabs .tabs-nav { display: none; }
+body.no-tabs .nav-bar { padding-bottom: 10px; }
+
+/* ---------- Règles de rôle (inchangées) ---------- */
+.readonly-mode .section button { opacity: .5; pointer-events: none; }
+.readonly-mode .section input,
+.readonly-mode .section select { opacity: .5; pointer-events: none; }
+.readonly-mode .tabs button { opacity: 1 !important; pointer-events: auto !important; }
+.top-bar button, .top-bar input { pointer-events: auto !important; opacity: 1 !important; }
+#loginPanel, #loginPanel * { pointer-events: auto !important; opacity: 1 !important; }
+.modal, .modal * { pointer-events: auto !important; opacity: 1 !important; }
+
+/* ---------- Cases à cocher ---------- */
+input[type=checkbox] { width: 22px !important; min-height: 22px; height: 22px; padding: 0; accent-color: var(--court); flex: none; }
+label:has(> input[type=checkbox]) { color: var(--muted); }
+
+/* Bouton secondaire de la page Stock */
+#btnOuvrirInventaire { background: var(--court) !important; color: #fff !important; box-shadow: none !important; font-family: var(--body) !important; font-size: 15px !important; min-height: 48px !important; margin: 4px 0 10px !important; }
+
+/* ---------- Scan code-barre ---------- */
+.field-with-scan { display: flex; gap: 8px; align-items: stretch; }
+.field-with-scan select, .field-with-scan input { flex: 1; min-width: 0; }
+.btn-scan { background: var(--court); color: #fff; border: none; border-radius: 12px; width: auto; min-width: 54px; flex-shrink: 0; padding: 0 18px; font-size: 20px; min-height: 48px; margin: 0; box-shadow: 0 3px 0 var(--court-deep); }
+.btn-scan:active { background: var(--court-deep); transform: translateY(2px); box-shadow: 0 1px 0 var(--court-deep); }
+.btn-scan.btn-danger { background: var(--danger); box-shadow: 0 3px 0 #a8342a; }
+.btn-scan.btn-danger:active { background: #b53a2f; }
+#scannerAssignZone { background: #fff8e8; border: 1px solid #f4dfa9; border-radius: 14px; padding: 14px; }
+#scannerAssignZone select { margin-top: 4px; }
+#scannerManuelInput { min-height: 48px; border-radius: 12px !important; border: 1.5px solid var(--line) !important; background: #f6f8f4; }
+#scannerZone { border-radius: 16px !important; }
+#scannerStatus { color: var(--muted) !important; }
+
+/* ---------- Inventaire & archives ---------- */
+.inv-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: #f9fbf7; }
+.inv-row input { width: 96px; padding: 8px; border-radius: 10px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 18px; }
+#listeArchives { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; margin-top: 12px; }
+#listeArchives .stock-card strong { font-family: var(--display); font-size: 17px; color: var(--court-ink); }
+.icon-btn.btn-small { width: auto; border-radius: 12px; padding: 0 14px; min-height: 42px; font-size: 15px; font-weight: 700; gap: 6px; }
+#archiveDetailGrid { margin: 10px 0; }
+#archiveDetailGrid .summary-card { padding: 12px 12px 10px 16px; }
+#archiveDetailGrid .summary-card p { font-size: 20px; }
+.panel-google { background: #eef4fb; border-color: #cfe0f3; }
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+@media screen and (max-width: 720px) {
+    h2 { font-size: 23px; margin-bottom: 14px; }
+    .container { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    body.no-tabs .container { padding-bottom: 28px; }
+    .section { margin: 12px 10px; padding: 18px 14px; border-radius: 20px; }
+    .form-group, .section > button:not(.btn-small) { max-width: none; }
+
+    .nav-bar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; gap: 6px 8px; flex-wrap: nowrap; }
+    .nav-brand { font-size: 17px; gap: 8px; flex: 1 1 auto; }
+    .nav-brand svg { width: 30px; height: 30px; }
+    .nav-user { max-width: 100px; margin-left: 0; flex: none; }
+    .nav-r { flex: none; }
+    .nav-btn { padding: 6px 12px; min-height: 36px; }
+
+    /* barre d'onglets en bas, style application */
+    .tabs-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 300;
+        flex: none; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        background: #fff; border-top: 1px solid var(--line);
+        box-shadow: 0 -8px 24px -10px rgba(8,40,32,.25);
+        scroll-snap-type: x proximity;
+    }
+    .tabs-nav button {
+        flex-direction: column; justify-content: center; gap: 3px;
+        min-width: 68px; min-height: 56px; padding: 6px 6px;
+        background: transparent; color: var(--muted);
+        border-radius: 14px; font-size: 11.5px; font-weight: 600;
+        scroll-snap-align: center;
+    }
+    .tabs-nav button i { font-size: 19px; }
+    .tabs-nav button:hover { background: transparent; }
+    .tabs-nav button.on { background: var(--ball); color: var(--court-ink); }
+
+    /* tableaux → cartes */
+    .mobile-table { overflow: visible; border: 0; background: none; border-radius: 0; margin-top: 10px; }
+    table, tbody, thead { display: block; }
+    thead:not(:has(th[onclick])) { display: none; }
+    thead tr { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    thead th { display: none; }
+    thead th[onclick] { display: inline-flex; align-items: center; gap: 4px; padding: 9px 16px; border-radius: 999px; font-size: 13px; border: 0; }
+    tbody tr {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px;
+        background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 14px; margin-bottom: 10px;
+        box-shadow: 0 1px 2px rgba(10,47,39,.05);
+    }
+    tbody tr:hover { background: #fff; }
+    td { display: block; padding: 0; border: 0 !important; min-width: 0; overflow-wrap: break-word; word-break: normal; font-size: 15.5px; font-weight: 600; }
+    /* cellule "produit" (miniature + nom) : toute la largeur de la carte, le nom ne se comprime plus */
+    td:has(> div[style*="display:flex"]) { grid-column: 1 / -1; }
+    td:has(> div[style*="display:flex"]) > div { flex-wrap: nowrap; min-width: 0; }
+    td:has(> div[style*="display:flex"]) > div > span:not([style]) { flex: 1 1 auto; min-width: 0; font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--court-ink); }
+    td:has(> div[style*="display:flex"]) > div > button { width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; flex: none; }
+    td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 2px; }
+    td[data-label="Total"], td[data-label="Montant"], td[data-label="Reste à Rembourser"] { color: var(--court); font-family: var(--display); font-weight: 800; font-size: 18px; }
+    td[data-label="Actions"] { grid-column: 1 / -1; padding-top: 10px; border-top: 1px dashed var(--line) !important; }
+    td[data-label="Actions"]::before { display: none; }
+    .action-icons { justify-content: flex-end; gap: 10px; }
+    .icon-btn { width: 46px; height: 46px; min-height: 46px; background: #f2f6ef; font-size: 18px; }
+
+    .summary-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    #stock .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    #stock .summary-card { padding: 12px 10px 10px 16px; }
+    #stock .summary-card h3 { font-size: 12px; }
+    .summary-card { padding: 13px 12px; }
+    .summary-card p { font-size: 22px; }
+    #bilan .summary-card:nth-child(9) p, #bilan .summary-card:nth-child(8) p { font-size: 34px; }
+    #listeStock { grid-template-columns: 1fr; }
+    .login-box { padding: 48px 20px 22px; }
+    .user-form { grid-template-columns: 1fr; }
+    #listeArchives { grid-template-columns: 1fr; }
+    .inv-row { flex-wrap: wrap; }
+    .inv-row input { width: 100%; }
+    .modal { align-items: flex-end; padding: 10px; }
+    .modal-content { max-height: 90vh; overflow-y: auto; border-radius: 22px; }
+}
+@media (min-width: 721px) {
+    .section > h3 { margin-top: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .login-ball, .section { animation: none; }
+    button, tbody tr { transition: none; }
+}
 
 
-        /* LOGIN SCREEN */
-        #loginScreen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; background:#3d3020; position:fixed; inset:0; z-index:9999; }
-        .login-box { background:#fff; border-radius:16px; padding:32px; width:100%; max-width:400px; box-shadow:0 8px 40px rgba(0,0,0,.4); }
-        .login-brand { font-family:'Oswald',sans-serif; font-size:26px; letter-spacing:2px; color:#d4890a; text-align:center; margin-bottom:4px; }
-        .login-sub { text-align:center; font-size:13px; color:#7a6a50; margin-bottom:24px; }
-        .login-form { display:flex; flex-direction:column; gap:12px; }
-        .login-form label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:#7a6a50; margin-bottom:4px; }
-        .login-form input { width:100%; padding:10px 13px; background:#f0ebe2; border:1.5px solid #d4c9b5; border-radius:8px; font-family:'Exo 2',sans-serif; font-size:14px; color:#1a1410; outline:none; box-sizing:border-box; }
-        .login-form input:focus { border-color:#1e8c45; }
-        .btn-login-main { width:100%; padding:12px; border:none; border-radius:8px; background:#1e8c45; color:#fff; font-family:'Oswald',sans-serif; font-size:16px; letter-spacing:.8px; cursor:pointer; text-transform:uppercase; transition:background .15s; }
-        .btn-login-main:hover { background:#145e2e; }
-        .btn-google-bar { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:10px; background:#f0ebe2; border:1.5px solid #d4c9b5; border-radius:8px; font-family:'Exo 2',sans-serif; font-size:14px; font-weight:600; color:#1a1410; cursor:pointer; transition:background .15s; }
-        .btn-google-bar:hover { background:#e8e1d5; }
-        .login-divider { text-align:center; font-size:12px; color:#b0a090; position:relative; margin:2px 0; }
-        .login-divider::before, .login-divider::after { content:''; position:absolute; top:50%; width:42%; height:1px; background:#d4c9b5; }
-        .login-divider::before { left:0; } .login-divider::after { right:0; }
-        .btn-visitor-login { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:10px; border-radius:8px; border:1.5px solid #4a7090; background:linear-gradient(135deg,#1a2a40,#2a3d56); color:#7adcff; font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:.6px; text-transform:uppercase; cursor:pointer; transition:all .2s; }
-        .btn-visitor-login:hover { border-color:#7adcff; }
-        #loginMsg { text-align:center; font-size:13px; min-height:18px; margin-bottom:10px; }
-        /* NAV BAR */
-        .nav-bar { background:#3d3020; color:#fff; padding:0 16px; height:54px; align-items:center; gap:12px; position:sticky; top:0; z-index:200; box-shadow:0 3px 16px rgba(0,0,0,.3); }
-        .nav-brand { font-family:'Oswald',sans-serif; font-size:20px; letter-spacing:2px; color:#ffd080; flex-shrink:0; }
-        .nav-select-wrap { flex:1; max-width:260px; }
-        .nav-select { width:100%; padding:7px 30px 7px 12px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:8px; color:#fff; font-family:'Exo 2',sans-serif; font-size:14px; font-weight:600; cursor:pointer; outline:none; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='%23fff' d='M5 7L0 0h10z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
-        .nav-select option { background:#3d3020; color:#fff; }
-        .nav-user { font-size:12px; color:rgba(255,255,255,.65); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px; }
-        .nav-r { margin-left:auto; display:flex; gap:8px; align-items:center; }
-        .nav-btn { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:#fff; padding:5px 12px; border-radius:6px; cursor:pointer; font-family:'Exo 2',sans-serif; font-size:12px; font-weight:600; transition:background .15s; white-space:nowrap; }
-        .nav-btn:hover { background:rgba(255,255,255,.22); }
-        /* container style */
-        .container { background:#f7f3ee !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; }
-        .section { display:none; background:#fff; border-radius:10px; margin:16px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+/* ---------- Bouton imprimer (une icône par page) ---------- */
+.section { position: relative; }
+.section > h2 { padding-right: 58px; }
+.section > button.print-btn {
+    position: absolute; top: 18px; right: 18px; z-index: 2;
+    width: 46px; height: 46px; min-height: 46px; max-width: none; margin: 0; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: #eaf1e5; color: var(--court-deep);
+    box-shadow: none; font-size: 16px;
+}
+.section > button.print-btn:hover { background: var(--ball); filter: none; }
+.section > button.print-btn:active { transform: scale(.94); box-shadow: none; }
+.print-btn svg { width: 22px; height: 22px; display: block; }
+.readonly-mode .section .print-btn { opacity: 1; pointer-events: auto; }
+.print-head, .print-title { display: none; }
+@media screen and (max-width: 720px) {
+    .section > button.print-btn { top: 14px; right: 12px; width: 44px; height: 44px; min-height: 44px; }
+    .section > h2 { padding-right: 52px; }
+}
 
-        /* ===== RESPONSIVE MOBILE ===== */
-        @media (max-width: 640px) {
-            body { padding:0; }
-            .nav-bar { height:auto; flex-wrap:wrap; padding:8px 10px; gap:8px; }
-            .nav-brand { font-size:16px; flex-basis:auto; }
-            .nav-select-wrap { max-width:none; flex:1 1 auto; order:3; width:100%; }
-            .nav-user { display:none; }
-            .nav-r { margin-left:0; order:2; }
-            .nav-btn { padding:6px 10px; font-size:12px; }
-            .section { margin:8px; padding:12px; }
-            h1 { font-size:20px; margin-bottom:10px; }
-            h2 { font-size:17px; }
-            h3 { font-size:15px; }
-            .summary-grid { grid-template-columns: repeat(2, 1fr); gap:8px; }
-            .summary-card { padding:10px 8px; }
-            .summary-card h3 { font-size:11px; }
-            .summary-card p { font-size:16px; }
-            .stock-card { padding:10px; }
-            .stock-card > div { flex-wrap:wrap; }
-            table { font-size:13px; }
-            th, td { padding:8px 5px; }
-            .icon-btn { font-size:16px; padding:6px; }
-            .modal-content { padding:16px; width:94%; max-height:88vh; overflow-y:auto; }
-            .login-box { padding:22px 18px; }
-            .top-bar { gap:6px; }
-            .top-bar button, .top-bar .btn-small { font-size:12px; padding:9px 10px; }
-        }
-        @media (max-width: 400px) {
-            .summary-grid { grid-template-columns: 1fr 1fr; }
-            .nav-brand { font-size:14px; }
-        }
-        /* ===== SCANNER CODE-BARRE ===== */
-        .field-with-scan { display:flex; gap:8px; align-items:stretch; }
-        .field-with-scan select, .field-with-scan input { flex:1; min-width:0; }
-        .btn-scan { background:#17a2b8; color:#fff; border:none; border-radius:8px; width:auto; flex-shrink:0; padding:0 16px; font-size:18px; cursor:pointer; min-height:48px; touch-action:manipulation; }
-        .btn-scan:active { background:#128293; }
-        .btn-scan.btn-danger { background:#e74c3c; }
-        .btn-scan.btn-danger:active { background:#c0392b; }
-        #scannerAssignZone { background:#fff3cd; border:1px solid #ffeaa7; border-radius:8px; padding:12px; }
-        #scannerAssignZone select { margin-top:4px; }
-        .inv-row { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid #e5e0d5; border-radius:8px; padding:10px 12px; }
-        .inv-row input { width:90px; padding:8px; border:2px solid #ddd; border-radius:6px; font-size:16px; text-align:center; }
-        @media (max-width: 640px) {
-            .btn-scan { padding:0 14px; min-width:48px; }
-            .inv-row { flex-wrap:wrap; }
-            .inv-row input { width:100%; }
-        }
-        </style>
+/* ---------- Panneau "Données" (page Accès) ---------- */
+.panel-data { background: #f4f7f1; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.panel-head h3 { margin: 0; }
+.data-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+.data-actions button { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* ============================================================
+   IMPRESSION — uniquement le contenu de la page affichée
+   (titre, chiffres, tableaux), sans formulaires ni boutons
+   ============================================================ */
+@media print {
+    @page { margin: 14mm; }
+    html, body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+    body { font-family: var(--body); }
+
+    /* on masque tout ce qui n'est pas de l'information */
+    .no-print, .nav-bar, .tabs-nav, #loginScreen, .modal, .print-btn,
+    .form-group, .field-with-scan, .stepper, .section > button, .section > p.panel-hint,
+    #utilisateurs, .sort-indicator, .icon-btn, .action-icons,
+    th.no-print, td.no-print { display: none !important; }
+
+    .container { max-width: none; padding: 0 !important; margin: 0; background: #fff !important; }
+    .section { margin: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; animation: none !important; background: #fff !important; }
+
+    .print-head { display: flex !important; justify-content: space-between; align-items: baseline; gap: 12px;
+        border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 14px; font-size: 10pt; }
+    .print-head strong { font-family: var(--display); font-size: 11pt; }
+
+    h2 { display: none !important; }
+    .print-title { display: block; font-family: var(--display); font-size: 19pt; font-weight: 800; margin: 0 0 12px; color: #000; }
+    .print-hide-h3 > h3 { display: none !important; }
+    .section > h3 { margin: 18px 0 6px; font-size: 12pt; color: #000; }
+
+    /* tableaux */
+    .mobile-table { border: 1px solid #555; border-radius: 0; overflow: visible; margin-top: 6px; }
+    table { font-size: 10pt; }
+    thead { display: table-header-group; }
+    th { background: #e8e8e8 !important; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 6px 8px; cursor: default; }
+    td { padding: 6px 8px; border-bottom: 1px solid #aaa; }
+    tr { break-inside: avoid; }
+    tbody tr:hover { background: none; }
+
+    /* chiffres clés */
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+    .summary-card, #bilan .summary-card, #bilan .summary-card:nth-child(n) {
+        background: #fff !important; color: #000 !important; border: 1px solid #555 !important; border-radius: 0 !important;
+        padding: 8px 10px !important; order: 0 !important; grid-column: auto !important; break-inside: avoid; overflow: visible;
+    }
+    .summary-card::before, .summary-card::after { display: none !important; }
+    .summary-card h3, .summary-card small, #bilan .summary-card h3, #bilan .summary-card small { color: #333 !important; font-size: 9pt !important; margin: 0 0 3px; }
+    .summary-card p, #bilan .summary-card p { color: #000 !important; font-size: 14pt !important; }
+
+    /* stock & archives */
+    #listeStock, #listeArchives { display: block; }
+    .stock-card, .stock-low, .stock-out { background: #fff !important; border: 1px solid #666; border-radius: 0; padding: 6px 10px; margin: 0 0 6px; break-inside: avoid; }
+    .stock-card::before { display: none; }
+    .stock-card h4 { font-size: 11pt; color: #000; }
+}
+
+/* ============================================================
+   TUILES PRODUITS, SÉLECTEUR, FILTRES
+   ============================================================ */
+.tp { margin-top: 2px; }
+.tp-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.tp-tools[hidden], .tp-empty[hidden], .chips[hidden], .tile-qty[hidden], .sheet-backdrop[hidden], .tp-bar[hidden] { display: none; }
+input.tp-search { background: #f6f8f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235d6e65' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center; padding-left: 42px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; width: auto; min-height: 40px; margin: 0; padding: 8px 16px; border-radius: 999px; background: #eaf1e5; color: var(--court-deep); font-size: 14px; font-weight: 700; box-shadow: none; }
+.chip.on { background: var(--court); color: #fff; }
+
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 58vh; overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; }
+.tile {
+    position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    width: auto; margin: 0; padding: 8px 8px 10px; text-align: left; min-height: 0;
+    background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 2px 0 var(--line);
+    transition: transform .08s, border-color .12s, box-shadow .12s, background .12s;
+}
+.tile:hover { filter: none; border-color: #b9c9b3; }
+.tile:active { transform: scale(.97); }
+.tile.on { border-color: var(--court); background: #f1f8e6; box-shadow: 0 0 0 4px var(--ball), 0 2px 0 var(--court-deep); }
+.tile-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; max-height: 112px; width: 100%; border-radius: 12px; background: #f4f1e8; overflow: hidden; }
+.tile-img img { width: 100%; height: 100%; object-fit: contain; }
+.tile-img .emoji { font-size: 38px; line-height: 1; }
+.tile-name { font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--court-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }
+.tile-price { font-weight: 700; font-size: 14px; color: var(--court); font-variant-numeric: tabular-nums; }
+.tile .badge { position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.tile .badge.low { color: #b26a00; }
+.tile .badge.out { color: #fff; background: var(--danger); }
+.tile.is-out .tile-img { opacity: .55; }
+.tile-qty { position: absolute; top: 8px; right: 8px; min-width: 38px; padding: 4px 10px; border-radius: 999px; background: var(--ball); color: var(--court-ink); font-family: var(--display); font-weight: 800; font-size: 16px; text-align: center; box-shadow: 0 2px 0 var(--ball-deep); }
+.tp-empty { color: var(--muted); font-size: 14px; padding: 12px 4px; }
+
+/* barre d'action collée en bas : le total et le bouton restent à portée de pouce */
+.tp-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 10px 10px 10px 16px; background: var(--court-deep); color: #fff; border-radius: 18px; box-shadow: 0 10px 28px -8px rgba(8,40,32,.65); max-width: 560px; }
+.tp-sum { flex: 1; min-width: 0; font-size: 15px; line-height: 1.25; }
+.tp-sum b { color: var(--ball); font-family: var(--display); font-size: 18px; }
+.tp-sum span { display: block; font-size: 13px; opacity: .8; font-variant-numeric: tabular-nums; }
+.tp-go { flex: none; width: auto; margin: 0; min-height: 48px; padding: 0 22px; background: var(--ball); color: var(--court-ink); font-family: var(--display); font-weight: 800; font-size: 17px; border-radius: 14px; box-shadow: 0 3px 0 var(--ball-deep); }
+.tp-go:disabled { opacity: .45; box-shadow: none; }
+.readonly-mode .tp-bar, .readonly-mode .tp-tools { opacity: 1; }
+
+/* Achats : sélecteur de produit */
+.combo-btn { flex: 1; min-width: 0; width: auto; margin: 0; display: flex; align-items: center; gap: 10px; justify-content: flex-start; text-align: left; padding: 6px 14px 6px 8px; min-height: 48px;
+    background: #f6f8f4; color: var(--muted); border: 1.5px solid var(--line); border-radius: 12px; font-weight: 600; font-size: 16px; box-shadow: none; }
+.combo-btn.has { color: var(--ink); }
+.combo-btn:hover { filter: none; border-color: #b9c9b3; }
+.combo-btn svg { margin-left: auto; color: var(--court); flex: none; }
+.combo-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-img { display: flex; width: 36px; height: 36px; border-radius: 8px; background: #f4f1e8; overflow: hidden; align-items: center; justify-content: center; flex: none; }
+.combo-img img { width: 100%; height: 100%; object-fit: contain; }
+.combo-img .emoji { font-size: 20px; }
+.combo-img:empty { background: transparent; width: 6px; }
+
+.sheet-backdrop { position: fixed; inset: 0; z-index: 1500; background: rgba(8,40,32,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: #fff; width: 100%; max-width: 520px; max-height: 82vh; max-height: 82dvh; display: flex; flex-direction: column; border-radius: 24px 24px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,.3); }
+.sheet-head { display: flex; gap: 8px; margin-bottom: 10px; }
+.sheet-head .sheet-search { flex: 1; background-color: #f6f8f4; }
+.sheet-close { width: auto; margin: 0; padding: 0 16px; background: #eaf1e5; color: var(--court-deep); box-shadow: none; }
+.sheet-list { overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+.sheet-row { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 8px 10px; min-height: 62px; text-align: left; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: none; font-weight: 500; }
+.sheet-row.on { border-color: var(--court); background: #f1f8e6; }
+.sheet-row .tile-img { width: 46px; height: 46px; aspect-ratio: auto; flex: none; border-radius: 10px; }
+.sheet-row .tile-img .emoji { font-size: 26px; }
+.sheet-txt { display: flex; flex-direction: column; min-width: 0; }
+.sheet-txt b { font-family: var(--display); font-size: 16px; color: var(--court-ink); }
+.sheet-txt small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+body.sheet-open { overflow: hidden; }
+
+/* Stock : recherche + filtres */
+.stock-tools { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; }
+.stock-count { font-size: 13px; color: var(--muted); min-height: 18px; }
+.readonly-mode .section .stock-tools input, .readonly-mode .section .stock-tools button { opacity: 1; pointer-events: auto; }
+
+/* Confirmation de vente */
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 2000; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: var(--court-ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(100vw - 32px); text-align: center; transition: opacity .2s, transform .2s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast::first-letter { color: var(--ball); }
+
+@media screen and (max-width: 720px) {
+    .tp-grid { max-height: 50vh; grid-template-columns: repeat(2, 1fr); }
+    .tp-bar { bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; margin-left: -4px; margin-right: -4px; }
+    body.no-tabs .tp-bar { bottom: 12px; }
+    .sheet-backdrop { align-items: flex-end; }
+    body.no-tabs .toast { bottom: 24px; }
+}
+@media (min-width: 721px) {
+    .sheet-backdrop { align-items: center; }
+    .sheet { border-radius: 24px; }
+    .tp-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); max-height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) { .toast, .tile { transition: none; } }
+@media print { .tp, .tp-bar, .stock-tools, .combo-btn, .sheet-backdrop, .toast { display: none !important; } }
+
+/* Demandes d'accès */
+.req-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #cfe0f3; }
+.req-row:first-child { border-top: 0; }
+.req-info { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
+.req-info b { overflow-wrap: anywhere; }
+.req-info small { color: var(--muted); }
+.req-row button { margin: 0; }
+
+/* Accès visiteurs : interrupteur Ouvert / Fermé */
+.visitor-msg { text-align: center; font-size: 13px; min-height: 16px; margin-top: -6px; }
+.state-pill { font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+.state-pill.on { background: #d9f2e1; color: #11692f; }
+.state-pill.off { background: #e6e9e4; color: var(--muted); }
+.switch { position: relative; display: block; width: 176px; max-width: 100%; min-height: 54px; margin: 10px 0 0; padding: 0 20px 0 62px; text-align: center; border-radius: 999px;
+    background: #cdd8c8; color: var(--court-ink); font-family: var(--display); font-size: 19px; font-weight: 800; box-shadow: inset 0 2px 4px rgba(0,0,0,.12); transition: background .2s, padding .2s; }
+.switch:hover { filter: none; }
+.switch-knob { position: absolute; top: 5px; left: 5px; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.28); transition: transform .22s cubic-bezier(.3,.7,.4,1); }
+.switch[aria-checked="true"] { background: var(--ok); color: #fff; padding: 0 62px 0 20px; }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(122px); }
+.switch:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch-knob { transition: none; } }
+
+.chips.duree { flex-wrap: wrap; overflow: visible; align-items: center; margin-top: 12px; gap: 8px; }
+.duree-label { font-size: 14px; font-weight: 600; color: var(--court-ink); margin-right: 2px; }
+
+/* Produits retirés & sauvegardes */
+.retired { margin-top: 18px; background: #f4f7f1; border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px 8px; }
+.retired summary { cursor: pointer; font-weight: 700; font-family: var(--display); font-size: 16px; padding: 12px 0; color: var(--court-ink); }
+.retired-row, .backup-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.retired-info { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; }
+.retired-info small { color: var(--muted); font-size: 13px; }
+.retired-row button, .backup-row button { margin: 0; }
+.panel-backup { background: #fff8e8; border-color: #f4dfa9; }
+.panel-backup .backup-row { border-top-color: #f0e1b8; }
+@media print { .retired { display: none !important; } }
+
+/* Photo produit : appareil photo / galerie */
+.photo-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.photo-actions .btn-scan { flex: 1 1 140px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; font-size: 14px; padding: 0 12px; }
+.btn-scan.alt { background: #eaf1e5; color: var(--court-deep); box-shadow: 0 3px 0 #c9d8c2; }
+.btn-scan.alt:active { background: #dbe8d4; box-shadow: 0 1px 0 #c9d8c2; }
+.sheet-title { margin: 2px 4px 12px; font-size: 18px; }
+.photo-opt { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 60px; margin: 0 0 8px; padding: 0 18px; background: #f4f7f1; color: var(--court-ink); border: 1.5px solid var(--line); border-radius: 14px; font-size: 17px; font-weight: 700; box-shadow: none; text-align: left; }
+.photo-opt:hover { background: #e9f1e4; filter: none; }
+.photo-opt.danger { color: var(--danger); }
+.photo-ico { font-size: 24px; width: 30px; text-align: center; }
+.sheet > .sheet-close { width: 100%; min-height: 50px; margin: 2px 0 0; }
+
+/* Produit épuisé : tuile non touchable */
+.tile:disabled { cursor: not-allowed; background: #f3f5f1; border-color: #e3e8df; box-shadow: none; }
+.tile:disabled:active { transform: none; }
+.tile:disabled .tile-name, .tile:disabled .tile-price { color: #8a978f; }
+.readonly-mode .tile:disabled { opacity: 1; }
+
+/* Vendeur : mêmes droits que le visiteur partout, sauf sur la page Ventes */
+.saisie-mode .section:not(#ventes) button,
+.saisie-mode .section:not(#ventes) input,
+.saisie-mode .section:not(#ventes) select { opacity: .5; pointer-events: none; }
+.saisie-mode .section .print-btn,
+.saisie-mode .section .stock-tools input,
+.saisie-mode .section .stock-tools button { opacity: 1 !important; pointer-events: auto !important; }
+    </style>
 <script>
 (function(A,d){typeof exports=="object"&&typeof module<"u"?d(exports):typeof define=="function"&&define.amd?define(["exports"],d):(A=typeof globalThis<"u"?globalThis:A||self,d(A.WebWasmBarcodeReader={}))})(this,(function(A){"use strict";const d="barcode-scanner-overlay-styles",b="rgba(0, 0, 0, 0.55)",y="#00ff88",g="#00ff88";function E(){if(document.getElementById(d))return;const h=document.createElement("style");h.id=d,h.textContent=`
     @keyframes scan-sweep {
@@ -305,52 +798,42 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
 </script>
 </head>
 <body>
-<!-- Écran de connexion style Tournoi Pickleball -->
+<!-- Écran de connexion : un terrain vu de dessus -->
 <div id="loginScreen">
     <div class="login-box">
-        <div class="login-brand">🍺 Bar Pickleball</div>
+        <svg class="login-ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#d8ef3c" stroke="#a9c20f" stroke-width="1.5"/><g fill="#7f9608" opacity=".55"><circle cx="20" cy="8.5" r="2.6"/><circle cx="11" cy="13.5" r="2.6"/><circle cx="29" cy="13.5" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="8.5" cy="23.5" r="2.6"/><circle cx="31.5" cy="23.5" r="2.6"/><circle cx="14.5" cy="30.5" r="2.6"/><circle cx="25.5" cy="30.5" r="2.6"/></g></svg>
+        <div class="login-brand">Bar du Pickleball</div>
         <div class="login-sub">Gestion de la buvette RSTH</div>
         <div id="loginMsg"></div>
         <div class="login-form">
             <div>
-                <label>Email</label>
-                <input type="email" id="emailInput" placeholder="votre@email.com" onkeydown="if(event.key==='Enter') loginWithEmail()">
+                <label for="emailInput">Email</label>
+                <input type="email" id="emailInput" placeholder="votre@email.com" autocomplete="email" onkeydown="if(event.key==='Enter') loginWithEmail()">
             </div>
             <div>
-                <label>Mot de passe</label>
-                <input type="password" id="passwordInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') loginWithEmail()">
+                <label for="passwordInput">Mot de passe</label>
+                <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginWithEmail()">
             </div>
-            <button class="btn-login-main" onclick="loginWithEmail()">→ Se connecter</button>
+            <button class="btn-login-main" onclick="loginWithEmail()">Se connecter</button>
             <div class="login-divider">ou</div>
             <button class="btn-google-bar" onclick="loginWithGoogle()">
-                <i class="fab fa-google" style="color:#4285f4;font-size:16px;"></i> Connexion Google
+                <i class="fab fa-google" style="color:#4285f4;font-size:17px;"></i> Connexion Google
             </button>
             <div class="login-divider">ou</div>
-            <!-- Formulaire visiteur inline dans le loginScreen -->
-            <div id="visitorForm" style="display:none;flex-direction:column;gap:10px;">
-                <input type="text" id="visitorCodeInput" placeholder="• • • • • •" maxlength="6"
-                    style="width:100%;padding:14px;border:2px solid #4a7090;border-radius:10px;font-size:28px;text-align:center;letter-spacing:10px;font-weight:700;background:#1a2a40;color:#7adcff;outline:none;box-sizing:border-box;"
-                    oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-                <div id="visitorCodeMsg2" style="font-size:13px;color:#e74c3c;min-height:16px;text-align:center;"></div>
-                <button onclick="validerCodeVisiteur()"
-                    style="width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,#1a2a40,#2a3d56);border:1.5px solid #4a7090;color:#7adcff;font-family:'Oswald',sans-serif;font-size:16px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s;">
-                    👁️ Accéder
-                </button>
-                <button onclick="cacherFormVisiteur()"
-                    style="width:100%;padding:11px;border:1.5px solid #b0a090;border-radius:10px;background:transparent;color:#b0a090;font-family:'Exo 2',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;">
-                    ✕ Annuler
-                </button>
-            </div>
-            <button class="btn-visitor-login" id="btnVisitorOpen" onclick="afficherFormVisiteur()">👁️ Accès Visiteur</button>
+            <div id="visitorMsg" class="visitor-msg" aria-live="polite"></div>
+            <button class="btn-visitor-login" id="btnVisitorOpen" onclick="entrerVisiteur()"><i class="fas fa-eye"></i> Accès visiteur</button>
         </div>
     </div>
 </div>
 
-<!-- Nav Bar style Tournoi -->
+<!-- Barre de navigation -->
 <div class="nav-bar no-print" id="navBar">
-    <div class="nav-brand">🍺 Bar Pickleball</div>
+    <div class="nav-brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#d8ef3c" stroke="#a9c20f" stroke-width="1.5"/><g fill="#7f9608" opacity=".55"><circle cx="20" cy="8.5" r="2.6"/><circle cx="11" cy="13.5" r="2.6"/><circle cx="29" cy="13.5" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="8.5" cy="23.5" r="2.6"/><circle cx="31.5" cy="23.5" r="2.6"/><circle cx="14.5" cy="30.5" r="2.6"/><circle cx="25.5" cy="30.5" r="2.6"/></g></svg>
+        <span class="brand-txt">Bar du Pickleball</span>
+    </div>
     <div class="nav-select-wrap">
-        <select class="nav-select" id="navSelect" onchange="changerSection(this.value)">
+        <select class="nav-select" id="navSelect" onchange="changerSection(this.value)" aria-label="Section">
             <option value="ventes">🛒 Ventes</option>
             <option value="offertes">🎁 Offertes</option>
             <option value="stock">📦 Stock</option>
@@ -365,23 +848,13 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
     </div>
     <span class="nav-user" id="userEmail"></span>
     <div class="nav-r">
-        <button id="adminLoginBtn" class="nav-btn" onclick="afficherLogin()">🔐 Connexion</button>
-        <button id="logoutBtn" class="nav-btn" onclick="doLogout()" style="display:none;">🚪 Déco</button>
+        <button id="adminLoginBtn" class="nav-btn" onclick="afficherLogin()"><i class="fas fa-lock"></i> Connexion</button>
+        <button id="logoutBtn" class="nav-btn" onclick="doLogout()" style="display:none;"><i class="fas fa-right-from-bracket"></i> Déco</button>
     </div>
+    <!-- les onglets sont générés par le script en bas de page à partir du sélecteur ci-dessus -->
 </div>
 
 <div class="container" style="display:none;">
-    <div class="top-bar no-print" style="display:none;">
-        <button class="btn-small btn-success" onclick="sauvegarderDonnees()"><i class="fas fa-save"></i> Sauvegarder</button>
-        <button class="btn-small btn-print" onclick="imprimerDonnees()"><i class="fas fa-print"></i> Imprimer</button>
-        <button class="btn-small btn-info" onclick="exporterDonnees()"><i class="fas fa-file-export"></i> Exporter</button>
-        <button class="btn-small btn-warning" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-import"></i> Importer</button>
-        <button class="btn-small btn-danger" onclick="demanderReset()"><i class="fas fa-redo"></i> Réinitialiser</button>
-        <span id="saveStatus" class="save-status">✓ Sauvegardé</span>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importerDonnees(event)">
-        <span id="loginPanelMsg" style="font-size:12px;color:#e74c3c;"></span>
-    </div>
-
     <!-- Section Ventes -->
     <div id="ventes" class="section" style="display:none;">
         <h2>Enregistrer une vente</h2>
@@ -493,7 +966,11 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
                 <input type="text" id="boissonCodeBarre" placeholder="Scannez ou saisissez le code" inputmode="numeric">
                 <button type="button" class="btn-scan no-print" title="Scanner un code-barre" onclick="ouvrirScanner('boisson')"><i class="fas fa-barcode"></i></button>
             </div>
-            <button type="button" class="btn-scan no-print" style="width:100%;font-size:14px;margin-top:8px;" onclick="declencherPhotoNouveauProduit()"><i class="fas fa-camera"></i> Prendre une photo du produit</button>
+            <div class="photo-actions no-print">
+                <button type="button" class="btn-scan" onclick="declencherPhotoNouveauProduit()"><i class="fas fa-camera"></i> Appareil photo</button>
+                <button type="button" class="btn-scan alt" onclick="document.getElementById('inputGalerieNouveauProduit').click()"><i class="fas fa-images"></i> Galerie</button>
+            </div>
+            <input type="file" id="inputGalerieNouveauProduit" accept="image/*" style="display:none" onchange="onPhotoNouveauProduitSelectionnee(event)">
             <input type="file" id="inputPhotoNouveauProduit" accept="image/*" capture="environment" style="display:none" onchange="onPhotoNouveauProduitSelectionnee(event)">
             <div id="boissonPhotoPreview" style="display:none;align-items:center;gap:8px;margin-top:8px;">
                 <img id="boissonPhotoImg" src="" alt="" style="width:84px;height:84px;object-fit:contain;background:#f4f1e8;border-radius:8px;border:1px solid #ddd;flex-shrink:0;">
@@ -513,6 +990,11 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
             </table>
             <input type="file" id="inputPhotoProduitExistant" accept="image/*" capture="environment" style="display:none" onchange="onPhotoProduitExistantSelectionnee(event)">
         </div>
+        <details id="produitsRetiresWrap" class="retired no-print" style="display:none;">
+            <summary>📦 Produits retirés du catalogue (<span id="produitsRetiresCount">0</span>)</summary>
+            <p class="panel-hint">Ils n'apparaissent plus dans les ventes, achats et stock, mais leur historique est conservé et le bilan reste juste.</p>
+            <div id="produitsRetires"></div>
+        </details>
     </div>
 
     <!-- Section Bilan -->
@@ -545,6 +1027,7 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
     <div id="archives" class="section" style="display:none;">
         <h2>🗄️ Archives des budgets précédents</h2>
         <p style="color:#666;font-size:13px;margin-bottom:12px;">Chaque fois que le bar est réinitialisé pour un nouveau budget, l'ancien est conservé ici avec son bilan complet.</p>
+        <button class="btn-info" onclick="basculerVueCumulee()">📚 Voir tout l'historique cumulé (toutes les pages)</button>
         <div id="listeArchives"><p style="color:#999;">Chargement...</p></div>
     </div>
 
@@ -609,38 +1092,64 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
     <!-- Section Utilisateurs (admin only) -->
     <div id="utilisateurs" class="section no-print" style="display:none;">
         <h2>👥 Gestion des accès</h2>
-        <div style="background:#e8f4fd;border:1px solid #bee3f8;border-radius:10px;padding:16px;margin-bottom:20px;">
-            <h3 style="margin-bottom:10px;color:#2980b9;">👁️ Code d'accès visiteur</h3>
-            <p style="color:#555;font-size:13px;margin-bottom:12px;">Les visiteurs voient toutes les données sans pouvoir modifier.</p>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                <div style="background:white;border:2px solid #bee3f8;border-radius:8px;padding:8px 20px;font-size:22px;font-weight:700;letter-spacing:4px;color:#2980b9;" id="currentVisitorCode">——</div>
-                <button onclick="regenererCode()" class="btn-info btn-small" style="white-space:nowrap;">🔄 Nouveau code</button>
+        <div class="panel panel-data">
+            <div class="panel-head">
+                <h3>💾 Données de la buvette</h3>
+                <span id="saveStatus" class="save-status">✓ Sauvegardé</span>
             </div>
-            <div id="visitorCodeMsg" style="margin-top:8px;font-size:12px;color:#27ae60;min-height:16px;"></div>
-        </div>
-        <p style="color:#888;margin-bottom:16px;font-size:14px;">Ajoutez des vendeurs autorisés (accès Ventes uniquement).</p>
-        <div style="background:#f8f9fa;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #dee2e6;">
-            <h3 style="margin-bottom:12px;">➕ Ajouter un utilisateur</h3>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
-                <div class="form-group" style="flex:1;min-width:150px;margin:0;"><label>Email</label><input id="newUserEmail" type="email" placeholder="prenom@email.com"></div>
-                <div class="form-group" style="flex:1;min-width:130px;margin:0;"><label>Mot de passe</label><input id="newUserPassword" type="password" placeholder="Min. 6 caractères"></div>
-                <div class="form-group" style="flex:1;min-width:120px;margin:0;"><label>Nom (optionnel)</label><input id="newUserName" type="text" placeholder="Jean Dupont"></div>
-                <button onclick="addUser()" class="btn-success" style="white-space:nowrap;">✅ Ajouter</button>
+            <p class="panel-hint" style="margin-bottom:0;">Sauvegarde, copie de secours et remise à zéro du budget en cours.</p>
+            <div class="data-actions">
+                <button class="btn-success" onclick="sauvegarderDonnees()"><i class="fas fa-save"></i> Sauvegarder</button>
+                <button class="btn-info" onclick="exporterDonnees()"><i class="fas fa-file-export"></i> Exporter</button>
+                <button class="btn-warning" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-import"></i> Importer</button>
+                <button class="btn-danger" onclick="demanderReset()"><i class="fas fa-redo"></i> Réinitialiser</button>
             </div>
-            <div id="addUserMsg" style="margin-top:8px;font-size:13px;text-align:center;min-height:16px;"></div>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importerDonnees(event)">
+            <span id="loginPanelMsg" style="font-size:12px;color:#e74c3c;"></span>
         </div>
-        <div style="background:#f0f7ff;border-radius:10px;padding:16px;margin-bottom:20px;border:1px solid #cfe2ff;">
-            <h3 style="margin-bottom:6px;">🔵 Autoriser un compte Google existant</h3>
-            <p style="color:#888;margin-bottom:12px;font-size:13px;">Pour les vendeurs qui se connectent avec le bouton "Connexion Google" (pas de mot de passe à gérer).</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
-                <div class="form-group" style="flex:1;min-width:180px;margin:0;"><label for="newGoogleUserEmail">Email Google</label><input id="newGoogleUserEmail" type="email" placeholder="prenom@gmail.com"></div>
-                <div class="form-group" style="flex:1;min-width:120px;margin:0;"><label for="newGoogleUserName">Nom (optionnel)</label><input id="newGoogleUserName" type="text" placeholder="Jean Dupont"></div>
-                <button onclick="addGoogleUser()" class="btn-info" style="white-space:nowrap;">🔵 Autoriser</button>
+        <div class="panel panel-backup">
+            <div class="panel-head"><h3>🛟 Sauvegardes de sécurité</h3></div>
+            <p class="panel-hint">Une copie est créée automatiquement chaque jour, à la première ouverture de l'appli par un admin (les 14 dernières sont gardées). Créez-en une à la main avant une manipulation risquée. « Restaurer » remplace les données actuelles par celles de la copie (après avoir copié l'état actuel). Les photos des produits ne sont pas incluses.</p>
+            <button class="btn-info" onclick="creerSauvegardeManuelle()">➕ Créer une sauvegarde maintenant</button>
+            <div id="backupMsg" class="msg-ok"></div>
+            <div id="listeBackups"><p class="panel-hint">Chargement...</p></div>
+        </div>
+        <div class="panel panel-visitor">
+            <div class="panel-head">
+                <h3>👁️ Accès visiteurs</h3>
+                <span id="visiteurEtat" class="state-pill off">Accès visiteurs fermé</span>
             </div>
-            <div id="addGoogleUserMsg" style="margin-top:8px;font-size:13px;text-align:center;min-height:16px;"></div>
+            <p class="panel-hint">Ouvert : toute personne qui touche « Accès visiteur » sur l'écran de connexion peut consulter les données, sans rien modifier. L'accès se referme tout seul à l'heure choisie. Fermé : personne ne peut les voir (les visiteurs en cours sont déconnectés).</p>
+            <div id="visiteurDuree" class="chips duree" role="group" aria-label="Durée d'ouverture">
+                <span class="duree-label">Ouvrir pour :</span>
+                <button type="button" class="chip" data-d="2" onclick="choisirDureeVisiteur('2')">2 h</button>
+                <button type="button" class="chip on" data-d="4" onclick="choisirDureeVisiteur('4')">4 h</button>
+                <button type="button" class="chip" data-d="minuit" onclick="choisirDureeVisiteur('minuit')">Jusqu'à minuit</button>
+                <button type="button" class="chip" data-d="0" onclick="choisirDureeVisiteur('0')">Sans limite</button>
+            </div>
+            <button id="visiteurToggle" type="button" class="switch" role="switch" aria-checked="false" aria-label="Accès visiteurs" onclick="basculerAccesVisiteurs()">
+                <span class="switch-knob"></span><span class="switch-label">Fermé</span>
+            </button>
+            <div id="visiteurMsg" class="msg-ok"></div>
         </div>
-        <h3 style="margin-bottom:12px;">📋 Utilisateurs autorisés</h3>
-        <div id="usersList"><p style="color:#888;text-align:center;padding:20px;">Chargement...</p></div>
+        <div class="panel">
+            <h3>➕ Ajouter un vendeur (email + mot de passe)</h3>
+            <p class="panel-hint">Crée le compte et l'autorise en une fois. Le vendeur n'a accès qu'à la page Ventes.</p>
+            <div class="user-form">
+                <div class="form-group"><label for="newUserEmail">Email</label><input id="newUserEmail" type="email" placeholder="prenom@email.com" autocomplete="off"></div>
+                <div class="form-group"><label for="newUserPassword">Mot de passe</label><input id="newUserPassword" type="password" placeholder="Min. 6 caractères" autocomplete="new-password"></div>
+                <div class="form-group"><label for="newUserName">Nom (optionnel)</label><input id="newUserName" type="text" placeholder="Jean Dupont"></div>
+                <button onclick="addUser()" class="btn-success">✅ Ajouter</button>
+            </div>
+            <div id="addUserMsg"></div>
+        </div>
+        <div class="panel panel-google">
+            <h3>🔵 Demandes d'accès (comptes Google)</h3>
+            <p class="panel-hint">Un vendeur clique une première fois sur « Connexion Google » : il voit « accès non autorisé » et sa demande apparaît ici. Vous l'autorisez en un clic, il se reconnecte, c'est réglé.</p>
+            <div id="demandesAcces"><p class="panel-hint">Chargement...</p></div>
+        </div>
+        <h3>📋 Utilisateurs autorisés</h3>
+        <div id="usersList"><p class="panel-hint" style="text-align:center;padding:20px;">Chargement...</p></div>
     </div>
 </div>
 
@@ -715,7 +1224,7 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc, query, where, updateDoc, runTransaction, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, getDocs, deleteDoc, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -736,48 +1245,8 @@ provider.setCustomParameters({ prompt: 'select_account' });
 let isAdmin = false, isSaisie = false, isVisitor = false, currentUser = null, secondaryApp = null, unsubscribeSnapshot = null;
 let data = { apports: [], boissons: [], achats: [], ventes: [], remboursements: [], offerts: [] };
 let visitorCode = null;
-let saveTimeout, isSaving = false, donneesChargees = false, docExiste = false, etatServeur = {};
-const CLES_DONNEES = ['apports','boissons','achats','ventes','remboursements','offerts'];
-
-// Copie de sécurité dans buvetteBackups (admin). Renvoie false si elle n'a pas pu être écrite.
-async function sauvegardeSecurite(motif) {
-    if (!db || !isAdmin) return true;
-    try {
-        const copie = {};
-        CLES_DONNEES.forEach(k => { copie[k] = JSON.parse(JSON.stringify(data[k] || [])); });
-        copie.boissons.forEach(b => { if (b.photoUrl && String(b.photoUrl).startsWith('data:')) b.photoUrl = null; });
-        await setDoc(doc(db, 'buvetteBackups', Date.now() + '_' + motif), { motif, date: new Date().toISOString(), par: currentUser ? currentUser.email : '', ...copie });
-        return true;
-    } catch(e) { console.error('Sauvegarde de sécurité échouée', e); return false; }
-}
-async function sauvegardeSecuriteOuAnnuler(motif) {
-    if (await sauvegardeSecurite(motif)) return true;
-    return confirm('⚠️ La copie de sécurité n\'a pas pu être enregistrée.\nContinuer quand même ?');
-}
-// Écriture ciblée des ventes (vendeur ou admin) : ne touche JAMAIS aux autres données.
-let ecrituresEnCours = 0;
-function ecrireVentes(operation) {
-    ecrituresEnCours++;
-    mettreAJourStatutSauvegarde({ message: '⏳ Sauvegarde...', classe: 'saving' });
-    return Promise.resolve().then(operation)
-        .then(() => mettreAJourStatutSauvegarde({ message: '✓ Sauvegardé', classe: '' }))
-        .catch(e => {
-            console.error(e);
-            data.ventes = JSON.parse(JSON.stringify(etatServeur.ventes || []));
-            afficherVentes();
-            mettreAJourStatutSauvegarde({ message: '❌ Erreur sauvegarde', classe: 'error' });
-            alert('❌ La modification n\'a pas pu être enregistrée (' + (e.code || e.message) + ').\nVérifiez la connexion, puis rechargez la page.');
-        })
-        .finally(() => { ecrituresEnCours--; });
-}
-function modifierListeVentes(transformer) {
-    const ref = doc(db, 'buvette', 'data');
-    return runTransaction(db, async (tx) => {
-        const snap = await tx.get(ref);
-        const actuelles = (snap.exists() && snap.data().ventes) || [];
-        tx.update(ref, { ventes: transformer(actuelles), majLe: serverTimestamp() });
-    });
-}
+let saveTimeout, isSaving = false;
+let ventesBase = [];   // dernière liste de ventes connue du serveur (sert à n'envoyer que les changements du vendeur)
 let triApports = 'desc', triAchats = 'desc', triVentes = 'desc', triRemboursements = 'desc', triOfferts = 'desc';
 let scannerContext = null, scannerDernierCode = null, scanner = null, scanProcessing = false, scanPhotoUrlTemp = null;
 
@@ -792,43 +1261,54 @@ function debounceSauvegarde() {
     saveTimeout = setTimeout(() => sauvegarderDonnees(), 1000);
 }
 async function sauvegarderDonnees() {
-    // Seul l'admin écrit ici, et seulement APRÈS avoir reçu les données du serveur.
-    // Les vendeurs passent par ajouterVente / modifierListeVentes (champ "ventes" uniquement).
-    if (isSaving || !db || !isAdmin || !donneesChargees) return;
+    if (isSaving || !db || (!isAdmin && !isSaisie)) return;
     isSaving = true;
     try {
-        trierDonneesParDate();
-        const ref = doc(db, "buvette", "data");
-        const modifs = {};
-        CLES_DONNEES.forEach(k => { if (JSON.stringify(data[k]) !== JSON.stringify(etatServeur[k])) modifs[k] = data[k]; });
-        if (!docExiste) {
-            await setDoc(ref, { ...data, majLe: serverTimestamp() });
-        } else if (Object.keys(modifs).length) {
-            await updateDoc(ref, { ...modifs, majLe: serverTimestamp() });
+        if (isAdmin) {
+            trierDonneesParDate();
+            await setDoc(doc(db, "buvette", "data"), data);
+        } else {
+            // Vendeur : n'écrit QUE les ventes (les règles Firestore refusent tout autre changement)
+            // Vendeur : on n'envoie QUE ses changements (ajouts / suppressions / modifs), appliqués sur la liste fraîche du serveur.
+            // Un téléphone resté longtemps en veille ne peut donc plus écraser les ventes des autres.
+            const cle = x => JSON.stringify(x);
+            const base = new Map(ventesBase.map(v => [v.id, cle(v)]));
+            const loc = new Map(data.ventes.map(v => [v.id, v]));
+            const ref = doc(db, "buvette", "data");
+            let fusion = [];
+            await runTransaction(db, async (tx) => {
+                const snap = await tx.get(ref);
+                let srv = ((snap.exists() && snap.data().ventes) || []).filter(v => !(base.has(v.id) && !loc.has(v.id)));
+                const idx = new Map(srv.map((v, i) => [v.id, i]));
+                loc.forEach((v, id) => {
+                    if (!base.has(id)) { if (!idx.has(id)) srv.push(v); }
+                    else if (base.get(id) !== cle(v) && idx.has(id)) srv[idx.get(id)] = v;
+                });
+                srv.sort((a, b) => new Date(b.date) - new Date(a.date));
+                tx.set(ref, { ventes: srv }, { merge: true });
+                fusion = srv;
+            });
+            data.ventes = fusion; ventesBase = JSON.parse(JSON.stringify(fusion));
         }
-        Object.keys(modifs).forEach(k => { etatServeur[k] = JSON.parse(JSON.stringify(modifs[k])); });
         mettreAJourStatutSauvegarde({ message: '✓ Sauvegardé', classe: '' });
     } catch(e) {
-        console.error(e);
         mettreAJourStatutSauvegarde({ message: '❌ Erreur sauvegarde', classe: 'error' });
         setTimeout(() => mettreAJourStatutSauvegarde({ message: '✓ Sauvegardé', classe: '' }), 3000);
     } finally { isSaving = false; }
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && unsubscribeSnapshot) startRealtimeSync(); });
 async function startRealtimeSync() {
     if (!db) return;
     if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
     try {
         unsubscribeSnapshot = onSnapshot(doc(db, "buvette", "data"), (snap) => {
-            donneesChargees = true; docExiste = snap.exists();
             if (snap.exists()) {
-                const d = snap.data();
-                data = { ...data, ...d };
-                delete data.majLe;
-                etatServeur = {};
-                CLES_DONNEES.forEach(k => { etatServeur[k] = JSON.parse(JSON.stringify(d[k] || [])); });
-                afficherToutesLesDonnees();
+                data = { ...data, ...snap.data() };
+                ventesBase = JSON.parse(JSON.stringify(snap.data().ventes || []));
+                if (vueCumulee) afficherVueCumulee(); else afficherToutesLesDonnees();
                 mettreAJourSelects();
                 mettreAJourStatutSauvegarde({ message: '✓ Synchronisé', classe: '' });
+                if (isAdmin && !window.__autoBackupDone) { window.__autoBackupDone = true; sauvegardeSecuriteAuto(); }
             }
         }, (e) => console.error("Erreur sync:", e));
     } catch(e) { console.error("Erreur sync:", e); }
@@ -846,12 +1326,9 @@ function exporterDonnees() {
 function importerDonnees(event) {
     const file = event.target.files[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = async function(e) {
+    reader.onload = function(e) {
         try {
-            const importe = JSON.parse(e.target.result);
-            if (!confirm('Remplacer les données actuelles par celles du fichier ?\n(Une copie de sécurité des données actuelles sera faite avant.)')) { event.target.value = ''; return; }
-            if (!(await sauvegardeSecuriteOuAnnuler('avant-import'))) { event.target.value = ''; return; }
-            data = { ...data, ...importe };
+            data = { ...data, ...JSON.parse(e.target.result) };
             sauvegarderDonnees(); afficherToutesLesDonnees(); mettreAJourSelects();
             alert('📥 Données importées avec succès!'); event.target.value = '';
         } catch(e) { alert('❌ Erreur importation: fichier invalide'); }
@@ -878,7 +1355,7 @@ function mettreAJourIndicateursTri() {
     });
 }
 async function reinitialiserDonnees() {
-    if (!db || (!isAdmin && !isSaisie)) return;
+    if (!db || !isAdmin) return;
     const nomInput = document.getElementById('resetArchiveNom');
     const nom = (nomInput && nomInput.value.trim()) || ('Budget jusqu\'au ' + new Date().toLocaleDateString('fr-FR'));
     try {
@@ -896,9 +1373,11 @@ async function reinitialiserDonnees() {
         };
         await setDoc(doc(db, 'buvette', archiveId), archive);
         // 2. Réinitialiser les données actives (le catalogue produits est conservé)
-        data = { apports: [], boissons: data.boissons, achats: [], ventes: [], remboursements: [], offerts: [] };
+        const stk = calculerStock();
+        const produitsReport = data.boissons.map(b => ({ ...b, stockInitial: stk[b.id] ? Math.max(stk[b.id].stockRestant, 0) : (b.stockInitial || 0), coutReport: getCoutAchatMoyen(b.id) }));
+        data = { apports: [], boissons: produitsReport, achats: [], ventes: [], remboursements: [], offerts: [] };
         afficherToutesLesDonnees(); mettreAJourSelects(); fermerModal();
-        await sauvegarderDonnees();
+        await attendreFinSauvegarde(); await sauvegarderDonnees();
         alert('🔄 Budget "' + nom + '" archivé. Nouveau budget démarré !');
     } catch(e) {
         console.error(e);
@@ -960,10 +1439,10 @@ async function validerInventaireEtNouvelleSaison() {
         };
         await setDoc(doc(db, 'buvette', archiveId), archive);
         // Nouvelle saison : catalogue produits conservé, stock initial = quantités comptées à l'inventaire
-        const nouveauxProduits = data.boissons.map(b => ({ ...b, stockInitial: comptage[b.id] !== undefined ? comptage[b.id] : 0 }));
+        const nouveauxProduits = data.boissons.map(b => ({ ...b, stockInitial: comptage[b.id] !== undefined ? comptage[b.id] : 0, coutReport: getCoutAchatMoyen(b.id) }));
         data = { apports: [], boissons: nouveauxProduits, achats: [], ventes: [], remboursements: [], offerts: [] };
         afficherToutesLesDonnees(); mettreAJourSelects(); fermerInventaireModal();
-        await sauvegarderDonnees();
+        await attendreFinSauvegarde(); await sauvegarderDonnees();
         alert('🗓️ Saison "' + nom + '" archivée. La nouvelle saison démarre avec les stocks comptés !');
     } catch(e) {
         console.error(e);
@@ -971,12 +1450,77 @@ async function validerInventaireEtNouvelleSaison() {
     }
 }
 
+
+// ===== RÉINTÉGRATION D'ARCHIVE + VUE CUMULÉE =====
+let vueCumulee = false;
+async function attendreFinSauvegarde() { clearTimeout(saveTimeout); while (isSaving) await new Promise(r => setTimeout(r, 100)); }
+const LISTES_BUDGET = ['apports','achats','ventes','remboursements','offerts'];
+function fusionnerListes(base, extra) {
+    const vus = new Set(base.map(x => JSON.stringify(x)));
+    return base.concat((extra || []).filter(x => !vus.has(JSON.stringify(x))));
+}
+async function reintegrerArchive(id) {
+    if (!isAdmin) return;
+    const a = archivesCache.find(x => x.id === id); if (!a) return;
+    if (!confirm('Réintégrer « ' + (a.nom || 'Budget') + ' » dans le budget en cours ?\n\nLes ventes, achats, apports, remboursements et offerts de cette archive sont REMIS dans les pages, avec les ventes déjà saisies depuis (sans doublon). Le stock de départ redevient celui du début de cette archive. L\'archive reste conservée et une copie de sécurité de l\'état actuel est créée avant.')) return;
+    try { await creerSauvegardeSecurite('Avant réintégration de « ' + (a.nom || 'archive') + ' »'); }
+    catch (e) { if (!confirm("Impossible de sauvegarder l'état actuel. Réintégrer quand même ?")) return; }
+    const snap = {}; (a.boissonsSnapshot || []).forEach(b => { snap[b.id] = b; });
+    const boissons = data.boissons.map(b => {
+        const o = snap[b.id], nb = { ...b, stockInitial: o ? (o.stockInitial || 0) : (b.stockInitial || 0) };
+        if (o && typeof o.coutReport === 'number') nb.coutReport = o.coutReport; else if (o) delete nb.coutReport;
+        return nb;
+    });
+    const nd = { boissons };
+    LISTES_BUDGET.forEach(k => { nd[k] = fusionnerListes((a[k] || []).slice(), data[k]); });
+    data = { ...data, ...nd };
+    trierDonneesParDate(); afficherToutesLesDonnees(); mettreAJourSelects();
+    await attendreFinSauvegarde(); await sauvegarderDonnees();
+    alert('✅ Archive réintégrée. Vérifiez Ventes, Stock et Bilan.');
+}
+function construireDonneesCumulees() {
+    const f = { ...data };
+    LISTES_BUDGET.forEach(k => {
+        let l = (data[k] || []).slice();
+        archivesCache.forEach(a => { l = fusionnerListes(l, a[k]); });
+        f[k] = l.sort((x, y) => new Date(y.date) - new Date(x.date));
+    });
+    return f;
+}
+function afficherVueCumulee() {
+    const reel = data;
+    try {
+        data = construireDonneesCumulees();
+        afficherApports(); afficherAchats(); afficherVentes(); afficherRemboursements(); afficherOfferts(); calculerBilan();
+    } finally { data = reel; }
+    afficherStock();
+}
+async function basculerVueCumulee() {
+    if (!isAdmin) return;
+    let b = document.getElementById('bandeauCumul');
+    if (vueCumulee) {
+        vueCumulee = false; document.body.classList.remove('readonly-mode');
+        if (b) b.style.display = 'none';
+        afficherToutesLesDonnees(); return;
+    }
+    await chargerArchives();
+    vueCumulee = true; document.body.classList.add('readonly-mode');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'bandeauCumul';
+        b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#f2a61f;color:#0a2f27;padding:10px 14px;font-weight:700;text-align:center;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;';
+        b.innerHTML = '<span>📚 Vue cumulée : budget en cours + toutes les archives (lecture seule)</span><button type="button" onclick="basculerVueCumulee()" style="width:auto;margin:0;min-height:36px;padding:6px 14px;background:#0a2f27;color:#fff;">Revenir au budget en cours</button>';
+        document.body.appendChild(b);
+    }
+    b.style.display = 'flex';
+    afficherVueCumulee();
+}
+
 // ===== ARCHIVES =====
 let archiveOuverteId = null;
 let archivesCache = [];
-function getCoutAchatMoyenDepuis(achats, boissonId) {
+function getCoutAchatMoyenDepuis(achats, boissonId, boissons) {
     const filtres = achats.filter(a => a.boissonId === boissonId);
-    if (!filtres.length) return 0;
+    if (!filtres.length) { const p = (boissons || []).find(b => b.id === boissonId); return (p && p.coutReport) || 0; }
     const qte = filtres.reduce((s,a) => s + a.quantite, 0);
     const cout = filtres.reduce((s,a) => s + a.total, 0);
     return qte > 0 ? cout / qte : 0;
@@ -987,8 +1531,8 @@ function calculerBilanDepuis(d) {
     const totalRecettes = d.ventes.reduce((s,v) => s+v.total, 0);
     const totalRemboursements = d.remboursements.reduce((s,r) => s+r.montant, 0);
     let totalOffertsValeurVente=0, coutTotalVentes=0, coutTotalOfferts=0;
-    d.offerts.forEach(o => { totalOffertsValeurVente += o.valeurVente; coutTotalOfferts += o.quantite * getCoutAchatMoyenDepuis(d.achats, o.boissonId); });
-    d.ventes.forEach(v => { coutTotalVentes += v.quantite * getCoutAchatMoyenDepuis(d.achats, v.boissonId); });
+    d.offerts.forEach(o => { totalOffertsValeurVente += o.valeurVente; coutTotalOfferts += o.quantite * getCoutAchatMoyenDepuis(d.achats, o.boissonId, d.boissonsSnapshot); });
+    d.ventes.forEach(v => { coutTotalVentes += v.quantite * getCoutAchatMoyenDepuis(d.achats, v.boissonId, d.boissonsSnapshot); });
     const beneficeNet = totalRecettes - (coutTotalVentes + coutTotalOfferts);
     const soldeDisponible = totalApports + totalRecettes - totalDepenses - totalRemboursements;
     const contributeurs = {};
@@ -1036,6 +1580,7 @@ function afficherListeArchives() {
                 <div class="action-icons no-print">
                     <button class="icon-btn btn-small" style="background:#3498db;color:#fff;width:auto;" onclick="voirArchive('${a.id}')"><i class="fas fa-eye"></i> Voir</button>
                     <button class="icon-btn btn-small" style="background:#17a2b8;color:#fff;width:auto;" onclick="exporterArchive('${a.id}')"><i class="fas fa-file-export"></i></button>
+                    ${isAdmin ? `<button class="icon-btn btn-small" style="background:#e67e22;color:#fff;width:auto;" onclick="reintegrerArchive('${a.id}')"><i class="fas fa-rotate-left"></i> Réintégrer</button>` : ''}
                     ${isAdmin ? `<button class="icon-btn delete-btn btn-small" style="width:auto;" onclick="supprimerArchive('${a.id}')"><i class="fas fa-trash"></i></button>` : ''}
                 </div>
             </div>`;
@@ -1093,7 +1638,7 @@ async function supprimerArchive(id) {
 }
 function getCoutAchatMoyen(boissonId) {
     const achats = data.achats.filter(a => a.boissonId === boissonId);
-    if (!achats.length) return 0;
+    if (!achats.length) { const p = data.boissons.find(b => b.id === boissonId); return (p && p.coutReport) || 0; }
     const qte = achats.reduce((s,a) => s + a.quantite, 0);
     const cout = achats.reduce((s,a) => s + a.total, 0);
     return qte > 0 ? cout / qte : 0;
@@ -1137,7 +1682,8 @@ function ajouterBoisson() {
     const codeBarre = codeBarreInput ? (codeBarreInput.value.trim() || null) : null;
     if (!nom || !prix || prix <= 0) { alert('❌ Veuillez remplir tous les champs'); return; }
     if (codeBarre && data.boissons.some(b => b.codeBarre === codeBarre)) {
-        alert('❌ Ce code-barre est déjà associé à un autre produit'); return;
+        const deja = data.boissons.find(b => b.codeBarre === codeBarre);
+        alert(deja && deja.archive ? "❌ Ce code-barre appartient à « " + deja.nom + " », retiré du catalogue. Remettez-le depuis « Produits retirés »." : '❌ Ce code-barre est déjà associé à un autre produit'); return;
     }
     data.boissons.push({ id: Date.now(), nom, type, prix, unite, codeBarre, photoUrl: scanPhotoUrlTemp || null, stockInitial: 0, dateAjout: new Date().toISOString() });
     document.getElementById('boissonNom').value = ''; document.getElementById('boissonPrix').value = '';
@@ -1203,7 +1749,23 @@ async function onPhotoNouveauProduitSelectionnee(event) {
 let photoEditBoissonId = null;
 function declencherChangementPhoto(id) {
     photoEditBoissonId = id;
-    document.getElementById('inputPhotoProduitExistant').click();
+    const b = data.boissons.find(x => x.id === id);
+    const sheet = document.getElementById('photoChoix');
+    if (!sheet) { document.getElementById('inputPhotoProduitExistant').click(); return; }
+    const t = document.getElementById('photoChoixTitre'); if (t) t.textContent = b ? 'Photo — ' + b.nom : 'Photo du produit';
+    const r = document.getElementById('photoChoixRetirer'); if (r) r.style.display = (b && b.photoUrl) ? '' : 'none';
+    sheet.hidden = false;
+}
+function fermerChoixPhoto() { const s = document.getElementById('photoChoix'); if (s) s.hidden = true; }
+function choisirPhoto(mode) {
+    fermerChoixPhoto();
+    if (mode === 'camera') document.getElementById('inputPhotoProduitExistant').click();
+    else if (mode === 'galerie') document.getElementById('inputGalerieProduitExistant').click();
+    else if (mode === 'retirer') {
+        const b = data.boissons.find(x => x.id === photoEditBoissonId);
+        if (b) { delete b.photoUrl; afficherBoissons(); afficherStock(); debounceSauvegarde(); }
+        photoEditBoissonId = null;
+    }
 }
 async function onPhotoProduitExistantSelectionnee(event) {
     const file = event.target.files && event.target.files[0];
@@ -1218,7 +1780,7 @@ async function onPhotoProduitExistantSelectionnee(event) {
 }
 function afficherBoissons() {
     const tbody = document.getElementById('tbodyBoissons'); tbody.innerHTML = '';
-    data.boissons.forEach(b => {
+    data.boissons.filter(b => !b.archive).forEach(b => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>
@@ -1282,18 +1844,10 @@ function sauvegarderModificationBoisson(id) {
     if (b) { b.nom = nom; b.type = type; b.prix = prix; b.unite = unite; b.codeBarre = codeBarre; }
     afficherBoissons(); mettreAJourSelects(); debounceSauvegarde();
 }
-async function supprimerBoisson(id) {
-    if (!confirm('Supprimer ce produit ?\nSon historique (ventes, achats, offerts) est CONSERVÉ.')) return;
-    if (!(await sauvegardeSecuriteOuAnnuler('avant-suppression-produit'))) return;
-    data.boissons = data.boissons.filter(b => b.id !== id);
-    afficherBoissons(); afficherAchats(); afficherVentes(); afficherOfferts(); afficherStock();
-    mettreAJourSelects(); debounceSauvegarde(); alert('🗑️ Produit supprimé (historique conservé) !');
-}
-
 // ===== STOCK =====
 function calculerStock() {
     const stock = {};
-    data.boissons.forEach(b => { stock[b.id] = { nom:b.nom, type:b.type, unite:b.unite, prix:b.prix, photoUrl:b.photoUrl||null, stockInitial:(b.stockInitial||0), achatTotal:0, venteTotal:0, offertTotal:0, stockRestant:0 }; });
+    data.boissons.filter(b => !b.archive).forEach(b => { stock[b.id] = { nom:b.nom, type:b.type, unite:b.unite, prix:b.prix, photoUrl:b.photoUrl||null, stockInitial:(b.stockInitial||0), achatTotal:0, venteTotal:0, offertTotal:0, stockRestant:0 }; });
     data.achats.forEach(a => { if(stock[a.boissonId]) stock[a.boissonId].achatTotal += a.quantite; });
     data.ventes.forEach(v => { if(stock[v.boissonId]) stock[v.boissonId].venteTotal += v.quantite; });
     data.offerts.forEach(o => { if(stock[o.boissonId]) stock[o.boissonId].offertTotal += o.quantite; });
@@ -1474,7 +2028,11 @@ async function onCodeScanne(code) {
         return;
     }
     if (scannerContext === 'achat') {
-        const produit = data.boissons.find(b => b.codeBarre && b.codeBarre === code);
+        let produit = data.boissons.find(b => b.codeBarre && b.codeBarre === code);
+        if (produit && produit.archive) {
+            if (confirm('« ' + produit.nom + ' » avait été retiré du catalogue. Le remettre ?')) { produit.archive = false; delete produit.archiveLe; afficherBoissons(); afficherProduitsRetires(); afficherStock(); mettreAJourSelects(); debounceSauvegarde(); }
+            else { produit = null; }
+        }
         if (produit) {
             document.getElementById('achatBoisson').value = produit.id;
             if (statusEl) statusEl.textContent = '✅ ' + produit.nom + ' sélectionné';
@@ -1491,7 +2049,7 @@ async function onCodeScanne(code) {
             const zone = document.getElementById('scannerAssignZone');
             document.getElementById('scannerCodeInconnu').textContent = code;
             const sel = document.getElementById('scannerAssignSelect'); sel.innerHTML = '';
-            data.boissons.forEach(b => { const o = document.createElement('option'); o.value = b.id; o.textContent = b.nom; sel.appendChild(o); });
+            data.boissons.filter(b => !b.archive).forEach(b => { const o = document.createElement('option'); o.value = b.id; o.textContent = b.nom; sel.appendChild(o); });
             const suggestion = document.getElementById('scannerNouveauProduitZone');
             if (info) {
                 document.getElementById('scannerNouveauProduitNom').textContent = info.nom;
@@ -1565,7 +2123,7 @@ function changerSection(sectionId) {
         achats: afficherAchats, boissons: afficherBoissons, apports: afficherApports,
         remboursements: afficherRemboursements, offertes: afficherOfferts,
         archives: chargerArchives,
-        utilisateurs: () => { if(isAdmin) loadUsersList(); }
+        utilisateurs: () => { if(isAdmin) { loadUsersList(); chargerDemandesAcces(); chargerSauvegardes(); } }
     };
     if(map[sectionId]) map[sectionId]();
 }
@@ -1575,19 +2133,24 @@ function updateUsersTab() {
 }
 
 // ===== VENTES =====
+function verifierStock(boissonId, quantite, nom, verbe) {
+    const st = calculerStock()[boissonId];
+    if (!st) { alert('⛔ « ' + nom + " » n'est plus au catalogue : impossible de " + verbe + '.'); return false; }
+    if (st.stockRestant <= 0) { alert('⛔ « ' + nom + ' » est épuisé : impossible de ' + verbe + ".\n\nSi du stock est arrivé, enregistrez d'abord l'achat (page Achats)."); return false; }
+    if (quantite > st.stockRestant) { alert('⛔ Stock insuffisant pour « ' + nom + ' » : il n\'en reste que ' + st.stockRestant + '.'); return false; }
+    return true;
+}
 function ajouterVente() {
-    if (!isAdmin && !isSaisie) return;
     const boissonId = parseInt(document.getElementById('venteBoisson').value);
     const quantite = parseInt(document.getElementById('venteQuantite').value);
     const date = document.getElementById('venteDate').value;
     if (!boissonId || !quantite || quantite <= 0 || !date) { alert('❌ Veuillez remplir tous les champs'); return; }
     const b = data.boissons.find(x => x.id === boissonId);
     if (!b) { alert('❌ Produit non trouvé'); return; }
-    const vente = { id: Date.now(), boissonId, boissonNom: b.nom, quantite, prixUnitaire: b.prix, total: quantite * b.prix, date };
-    data.ventes.push(vente);
+    if (!verifierStock(boissonId, quantite, b.nom, 'le vendre')) return;
+    data.ventes.push({ id: Date.now(), boissonId, boissonNom: b.nom, quantite, prixUnitaire: b.prix, total: quantite * b.prix, date });
     trierDonneesParDate(); document.getElementById('venteQuantite').value = '';
-    afficherVentes();
-    ecrireVentes(() => updateDoc(doc(db, 'buvette', 'data'), { ventes: arrayUnion(vente), majLe: serverTimestamp() }));
+    afficherVentes(); debounceSauvegarde();
 }
 function afficherVentes() {
     const tbody = document.getElementById('tbodyVentes'); tbody.innerHTML = '';
@@ -1618,22 +2181,18 @@ function annulerEditionVente(id) {
     hideEditMode('Vente', id, [`vente-date-${id}`,`vente-quantite-${id}`], [`edit-vente-date-${id}`,`edit-vente-quantite-${id}`]);
 }
 function sauvegarderModificationVente(id) {
-    if (!isAdmin && !isSaisie) return;
     const date = document.getElementById(`edit-vente-date-${id}`).value;
     const quantite = parseInt(document.getElementById(`edit-vente-quantite-${id}`).value);
     if (!date || !quantite || quantite <= 0) { alert('❌ Veuillez corriger les erreurs'); return; }
     const v = data.ventes.find(x => x.id === id);
+    if (v && quantite > v.quantite && !verifierStock(v.boissonId, quantite - v.quantite, v.boissonNom, 'augmenter cette vente')) return;
     if (v) { v.date = date; v.quantite = quantite; v.total = quantite * v.prixUnitaire; }
-    trierDonneesParDate(); afficherVentes();
-    ecrireVentes(() => modifierListeVentes(liste => liste.map(x => x.id === id ? { ...x, date, quantite, total: quantite * x.prixUnitaire } : x)));
+    trierDonneesParDate(); afficherVentes(); debounceSauvegarde();
 }
 function trierVentes() { triVentes = triVentes==='desc'?'asc':'desc'; afficherVentes(); }
 function supprimerVente(id) {
-    if (!isAdmin && !isSaisie) return;
     if (!confirm('Êtes-vous sûr de vouloir supprimer cette vente ?')) return;
-    data.ventes = data.ventes.filter(v => v.id !== id); afficherVentes();
-    ecrireVentes(() => modifierListeVentes(liste => liste.filter(v => v.id !== id)));
-    alert('🗑️ Vente supprimée !');
+    data.ventes = data.ventes.filter(v => v.id !== id); afficherVentes(); debounceSauvegarde(); alert('🗑️ Vente supprimée !');
 }
 
 // ===== ACHATS =====
@@ -1840,6 +2399,7 @@ function ajouterOffert() {
     if (!boissonId || !quantite || quantite<=0 || !motif || !date) { alert('❌ Veuillez remplir tous les champs'); return; }
     const b = data.boissons.find(x => x.id === boissonId);
     if (!b) { alert('❌ Produit non trouvé'); return; }
+    if (!verifierStock(boissonId, quantite, b.nom, "l'offrir")) return;
     data.offerts.push({ id: Date.now(), boissonId, boissonNom: b.nom, quantite, valeurVente: quantite*b.prix, motif, date });
     trierDonneesParDate();
     document.getElementById('offertQuantite').value = ''; document.getElementById('offertMotif').value = '';
@@ -1888,6 +2448,7 @@ function sauvegarderModificationOffert(id) {
     const motif = document.getElementById(`edit-offert-motif-${id}`).value.trim();
     if (!date || !quantite || quantite<=0 || !motif) { alert('❌ Veuillez corriger les erreurs'); return; }
     const o = data.offerts.find(x => x.id === id);
+    if (o && quantite > o.quantite && !verifierStock(o.boissonId, quantite - o.quantite, o.boissonNom, 'augmenter cet offert')) return;
     if (o) { o.date = date; o.quantite = quantite; o.motif = motif; o.valeurVente = quantite * (data.boissons.find(b=>b.id===o.boissonId)?.prix || 0); }
     trierDonneesParDate(); afficherOfferts(); debounceSauvegarde();
 }
@@ -1940,13 +2501,13 @@ function afficherDetailsContributeurs() {
 function mettreAJourSelects() {
     ['achatBoisson','venteBoisson','offertBoisson'].forEach(id => {
         const sel = document.getElementById(id); sel.innerHTML = '';
-        data.boissons.forEach(b => { const o = document.createElement('option'); o.value=b.id; o.textContent=`${b.nom} (${b.prix.toFixed(2)}€)`; sel.appendChild(o); });
+        data.boissons.filter(b => !b.archive).forEach(b => { const o = document.createElement('option'); o.value=b.id; o.textContent=`${b.nom} (${b.prix.toFixed(2)}€)`; sel.appendChild(o); });
     });
     const selR = document.getElementById('remboursementContributeur'); selR.innerHTML = '';
     [...new Set(data.apports.map(a => a.nom))].forEach(nom => { selR.innerHTML += `<option value="${nom}">${nom}</option>`; });
 }
 function afficherToutesLesDonnees() {
-    afficherApports(); afficherBoissons(); afficherAchats(); afficherVentes();
+    afficherApports(); afficherBoissons(); afficherProduitsRetires(); afficherAchats(); afficherVentes();
     afficherRemboursements(); afficherOfferts(); afficherStock(); calculerBilan(); mettreAJourIndicateursTri();
 }
 
@@ -2114,6 +2675,253 @@ async function removeUser(uid, email) {
     try { await deleteDoc(doc(db, 'authorizedUsers', uid)); alert(`✅ ${email} retiré`); loadUsersList(); }
     catch(e) { alert('❌ Erreur suppression'); }
 }
+// ===== ACCÈS VISITEURS : ouvert / fermé (avec fermeture automatique) =====
+let visiteursOuverts = false, visiteursFinMs = 0, unsubVisiteur = null, timerFinVisiteur = null, dureeVisiteur = '4';
+function accesOuvert(c) { return !!c && c.ouvert === true && (!c.finMs || Date.now() < c.finMs); }
+function visiteursOuvertsMaintenant() { return visiteursOuverts && (!visiteursFinMs || Date.now() < visiteursFinMs); }
+function heureFr(ms) {
+    const d = new Date(ms), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + h;
+}
+function majAffichageAccesVisiteurs() {
+    const ouvert = visiteursOuvertsMaintenant();
+    const t = document.getElementById('visiteurToggle'), pill = document.getElementById('visiteurEtat'), ch = document.getElementById('visiteurDuree');
+    if (t) { t.setAttribute('aria-checked', ouvert ? 'true' : 'false'); const l = t.querySelector('.switch-label'); if (l) l.textContent = ouvert ? 'Ouvert' : 'Fermé'; }
+    if (pill) {
+        pill.textContent = ouvert ? (visiteursFinMs ? "Ouvert jusqu'à " + heureFr(visiteursFinMs) : 'Ouvert, sans limite de durée') : 'Accès visiteurs fermé';
+        pill.className = 'state-pill ' + (ouvert ? 'on' : 'off');
+    }
+    if (ch) {
+        ch.style.display = ouvert ? 'none' : '';
+        ch.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.getAttribute('data-d') === dureeVisiteur));
+    }
+}
+function choisirDureeVisiteur(d) { dureeVisiteur = d; majAffichageAccesVisiteurs(); }
+async function chargerAccesVisiteurs() {
+    if (!isAdmin) return;
+    try {
+        const snap = await getDoc(doc(db, 'barConfig', 'visiteurAcces'));
+        const c = snap.exists() ? snap.data() : null;
+        visiteursOuverts = !!c && c.ouvert === true; visiteursFinMs = (c && c.finMs) || 0;
+    } catch (e) { visiteursOuverts = false; visiteursFinMs = 0; }
+    majAffichageAccesVisiteurs();
+    if (!window.__visTick) { window.__visTick = setInterval(() => { if (isAdmin) majAffichageAccesVisiteurs(); }, 30000); }
+}
+async function basculerAccesVisiteurs() {
+    if (!isAdmin) return;
+    const t = document.getElementById('visiteurToggle'), msg = document.getElementById('visiteurMsg');
+    const nouvel = !visiteursOuvertsMaintenant();
+    let fin = 0;
+    if (nouvel) {
+        if (dureeVisiteur === '2' || dureeVisiteur === '4') fin = Date.now() + Number(dureeVisiteur) * 3600000;
+        else if (dureeVisiteur === 'minuit') { const d = new Date(); d.setHours(24, 0, 0, 0); fin = d.getTime(); }
+    }
+    if (t) t.disabled = true;
+    try {
+        await setDoc(doc(db, 'barConfig', 'visiteurAcces'), { ouvert: nouvel, finMs: fin, updatedAt: new Date().toISOString(), updatedBy: (currentUser && currentUser.email) || '' });
+        visiteursOuverts = nouvel; visiteursFinMs = fin;
+        if (msg) { msg.textContent = nouvel ? (fin ? "✓ Accès visiteurs ouvert jusqu'à " + heureFr(fin) + '.' : '✓ Accès visiteurs ouvert (sans limite : pensez à le fermer).') : '✓ Accès visiteurs fermé : les visiteurs connectés sont déconnectés.'; setTimeout(() => { msg.textContent = ''; }, 5000); }
+    } catch (e) { alert('❌ Erreur : ' + (e.code || e.message)); }
+    finally { if (t) t.disabled = false; majAffichageAccesVisiteurs(); }
+}
+async function entrerVisiteur() {
+    const msg = document.getElementById('visitorMsg');
+    if (msg) { msg.style.color = '#888'; msg.textContent = 'Vérification...'; }
+    try {
+        const snap = await getDoc(doc(db, 'barConfig', 'visiteurAcces'));
+        if (snap.exists() && accesOuvert(snap.data())) {
+            if (msg) msg.textContent = '';
+            isVisitor = true;
+            updateUIForUser(null);
+            surveillerAccesVisiteur();
+        } else if (msg) { msg.style.color = '#e74c3c'; msg.textContent = "L'accès visiteur est fermé pour le moment."; }
+    } catch (e) { if (msg) { msg.style.color = '#e74c3c'; msg.textContent = 'Erreur de connexion (' + (e.code || e.message) + ')'; } }
+}
+function surveillerAccesVisiteur() {
+    if (unsubVisiteur) { unsubVisiteur(); unsubVisiteur = null; }
+    if (timerFinVisiteur) { clearTimeout(timerFinVisiteur); timerFinVisiteur = null; }
+    const fermer = () => { if (isVisitor) quitterVisiteur(true); };
+    unsubVisiteur = onSnapshot(doc(db, 'barConfig', 'visiteurAcces'), (s) => {
+        const c = s.exists() ? s.data() : null;
+        if (timerFinVisiteur) { clearTimeout(timerFinVisiteur); timerFinVisiteur = null; }
+        if (!accesOuvert(c)) { fermer(); return; }
+        // l'heure de fin n'est pas un changement de données : on programme la déconnexion nous-mêmes
+        if (c.finMs) timerFinVisiteur = setTimeout(fermer, Math.max(0, c.finMs - Date.now()));
+    }, fermer);
+}
+function quitterVisiteur(ferme) {
+    if (unsubVisiteur) { unsubVisiteur(); unsubVisiteur = null; }
+    if (timerFinVisiteur) { clearTimeout(timerFinVisiteur); timerFinVisiteur = null; }
+    if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+    isVisitor = false;
+    updateUIForUser(null);
+    if (ferme) alert("L'accès visiteur est maintenant fermé.");
+}
+
+// ===== PRODUITS RETIRÉS (l'historique est conservé) =====
+function compterHistoriqueProduit(id) {
+    return { achats: data.achats.filter(a => a.boissonId === id).length, ventes: data.ventes.filter(v => v.boissonId === id).length, offerts: data.offerts.filter(o => o.boissonId === id).length };
+}
+function resumeHistorique(h) { return h.ventes + ' vente(s), ' + h.achats + ' achat(s), ' + h.offerts + ' offert(s)'; }
+function supprimerBoisson(id) {
+    // "Supprimer" = retirer du catalogue : le produit disparaît des tuiles, du stock et des listes de choix,
+    // mais ses ventes / achats / offerts restent dans l'historique (le bilan ne change pas).
+    const b = data.boissons.find(x => x.id === id); if (!b) return;
+    const h = compterHistoriqueProduit(id), n = h.achats + h.ventes + h.offerts;
+    if (!confirm('Retirer « ' + b.nom + ' » du catalogue ?\n\nIl disparaît des tuiles, du stock et des listes de choix.\n' + (n ? 'Son historique (' + resumeHistorique(h) + ') est CONSERVÉ : le bilan ne change pas.\n' : '') + '\nVous pourrez le remettre depuis « Produits retirés » (en bas de la page Produits).')) return;
+    b.archive = true; b.archiveLe = new Date().toISOString();
+    afficherBoissons(); afficherProduitsRetires(); afficherStock(); mettreAJourSelects(); debounceSauvegarde();
+    alert('📦 « ' + b.nom + ' » retiré du catalogue. Son historique est conservé.');
+}
+function restaurerProduit(id) {
+    const b = data.boissons.find(x => x.id === id); if (!b) return;
+    b.archive = false; delete b.archiveLe;
+    afficherBoissons(); afficherProduitsRetires(); afficherStock(); mettreAJourSelects(); debounceSauvegarde();
+}
+function supprimerProduitDefinitivement(id) {
+    const b = data.boissons.find(x => x.id === id); if (!b) return;
+    const h = compterHistoriqueProduit(id), n = h.achats + h.ventes + h.offerts;
+    if (!confirm('⚠️ SUPPRIMER DÉFINITIVEMENT « ' + b.nom + ' » ?\n\n' + (n ? 'Cela efface aussi ' + resumeHistorique(h) + ' de ce produit : le bilan sera modifié.\n\n' : '') + 'Cette action est irréversible.')) return;
+    if (n && !confirm("Dernière confirmation : effacer aussi l'historique de « " + b.nom + ' » ?')) return;
+    data.boissons = data.boissons.filter(x => x.id !== id);
+    data.achats = data.achats.filter(a => a.boissonId !== id);
+    data.ventes = data.ventes.filter(v => v.boissonId !== id);
+    data.offerts = data.offerts.filter(o => o.boissonId !== id);
+    afficherToutesLesDonnees(); mettreAJourSelects(); debounceSauvegarde();
+}
+function afficherProduitsRetires() {
+    const box = document.getElementById('produitsRetires'), wrap = document.getElementById('produitsRetiresWrap');
+    if (!box || !wrap) return;
+    const list = data.boissons.filter(b => b.archive);
+    wrap.style.display = list.length ? '' : 'none';
+    const cnt = document.getElementById('produitsRetiresCount'); if (cnt) cnt.textContent = list.length;
+    box.innerHTML = '';
+    list.forEach(b => {
+        const h = compterHistoriqueProduit(b.id);
+        const row = document.createElement('div'); row.className = 'retired-row';
+        const info = document.createElement('div'); info.className = 'retired-info';
+        const nom = document.createElement('b'); nom.textContent = b.nom;
+        const sub = document.createElement('small');
+        sub.textContent = (b.prix != null ? Number(b.prix).toFixed(2) + ' € · ' : '') + resumeHistorique(h) + (b.archiveLe ? ' · retiré le ' + new Date(b.archiveLe).toLocaleDateString('fr-FR') : '');
+        info.appendChild(nom); info.appendChild(sub);
+        const bt1 = document.createElement('button'); bt1.type = 'button'; bt1.className = 'btn-success btn-small'; bt1.textContent = 'Remettre';
+        bt1.addEventListener('click', () => restaurerProduit(b.id));
+        const bt2 = document.createElement('button'); bt2.type = 'button'; bt2.className = 'btn-danger btn-small'; bt2.textContent = 'Supprimer'; bt2.title = 'Supprimer définitivement';
+        bt2.addEventListener('click', () => supprimerProduitDefinitivement(b.id));
+        row.appendChild(info); row.appendChild(bt1); row.appendChild(bt2); box.appendChild(row);
+    });
+}
+
+// ===== SAUVEGARDES DE SÉCURITÉ (copies cloud, restaurables) =====
+function jsonPourSauvegarde() {
+    const copie = JSON.parse(JSON.stringify(data));
+    (copie.boissons || []).forEach(b => { delete b.photoUrl; });   // les photos alourdiraient trop les copies
+    return JSON.stringify(copie);
+}
+async function creerSauvegardeSecurite(etiquette, idForce) {
+    if (!isAdmin) return false;
+    const id = idForce || ('manuel_' + new Date().toISOString().replace(/[:.]/g, '-'));
+    await setDoc(doc(db, 'buvetteBackups', id), {
+        createdAt: new Date().toISOString(), label: etiquette,
+        resume: { produits: data.boissons.length, ventes: data.ventes.length, achats: data.achats.length, offerts: data.offerts.length, apports: data.apports.length, remboursements: data.remboursements.length },
+        json: jsonPourSauvegarde()
+    });
+    return true;
+}
+async function sauvegardeSecuriteAuto() {
+    if (!isAdmin) return;
+    if (!(data.ventes.length || data.achats.length || data.apports.length || data.boissons.length)) return;   // jamais de copie "vide"
+    const id = 'auto_' + new Date().toISOString().slice(0, 10);
+    try {
+        if ((await getDoc(doc(db, 'buvetteBackups', id))).exists()) return;
+        await creerSauvegardeSecurite('Automatique (première ouverture du jour)', id);
+        const snap = await getDocs(collection(db, 'buvetteBackups'));
+        const autos = snap.docs.map(d => d.id).filter(i => i.startsWith('auto_')).sort();
+        for (const vieux of autos.slice(0, Math.max(0, autos.length - 14))) { await deleteDoc(doc(db, 'buvetteBackups', vieux)); }
+    } catch (e) { console.warn('Sauvegarde automatique impossible :', e.code || e.message); }
+}
+async function creerSauvegardeManuelle() {
+    if (!isAdmin) return;
+    const msg = document.getElementById('backupMsg');
+    try {
+        await creerSauvegardeSecurite('Manuelle');
+        if (msg) { msg.textContent = '✓ Sauvegarde créée.'; setTimeout(() => { msg.textContent = ''; }, 4000); }
+        chargerSauvegardes();
+    } catch (e) { alert('❌ Sauvegarde impossible : ' + (e.code || e.message)); }
+}
+function libelleResume(r) { r = r || {}; return (r.ventes || 0) + ' ventes · ' + (r.achats || 0) + ' achats · ' + (r.offerts || 0) + ' offerts · ' + (r.produits || 0) + ' produits'; }
+async function chargerSauvegardes() {
+    const el = document.getElementById('listeBackups'); if (!el || !isAdmin) return;
+    try {
+        const snap = await getDocs(collection(db, 'buvetteBackups'));
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 20);
+        el.innerHTML = '';
+        if (!items.length) { const p = document.createElement('p'); p.className = 'panel-hint'; p.textContent = 'Aucune sauvegarde pour le moment (la première sera créée à la prochaine ouverture par un admin).'; el.appendChild(p); return; }
+        items.forEach(it => {
+            const row = document.createElement('div'); row.className = 'backup-row';
+            const info = document.createElement('div'); info.className = 'retired-info';
+            const t = document.createElement('b'); t.textContent = new Date(it.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+            const s = document.createElement('small'); s.textContent = (it.label || '') + ' — ' + libelleResume(it.resume);
+            info.appendChild(t); info.appendChild(s);
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-warning btn-small'; b.textContent = 'Restaurer';
+            b.addEventListener('click', () => restaurerSauvegarde(it.id));
+            row.appendChild(info); row.appendChild(b); el.appendChild(row);
+        });
+    } catch (e) { el.innerHTML = '<p class="panel-hint" style="color:#e74c3c;">Erreur de chargement (' + (e.code || e.message) + ')</p>'; }
+}
+async function restaurerSauvegarde(id) {
+    if (!isAdmin) return;
+    try {
+        const snap = await getDoc(doc(db, 'buvetteBackups', id)); if (!snap.exists()) return;
+        const b = snap.data(), quand = new Date(b.createdAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+        if (!confirm('Restaurer la sauvegarde du ' + quand + ' ?\n\n' + libelleResume(b.resume) + "\n\nLes données ACTUELLES seront remplacées (une copie de l'état actuel est créée d'abord).")) return;
+        let restauration; try { restauration = JSON.parse(b.json); } catch (e) { alert('❌ Cette sauvegarde est illisible.'); return; }
+        try { await creerSauvegardeSecurite('Avant restauration du ' + quand); }
+        catch (e) { if (!confirm("Impossible de sauvegarder l'état actuel. Restaurer quand même ?")) return; }
+        const photos = {}; data.boissons.forEach(x => { if (x.photoUrl) photos[x.id] = x.photoUrl; });
+        (restauration.boissons || []).forEach(x => { if (photos[x.id] && !x.photoUrl) x.photoUrl = photos[x.id]; });
+        data = { apports: [], boissons: [], achats: [], ventes: [], remboursements: [], offerts: [], ...restauration };
+        afficherToutesLesDonnees(); mettreAJourSelects(); debounceSauvegarde();
+        alert('✅ Sauvegarde du ' + quand + ' restaurée.');
+        chargerSauvegardes();
+    } catch (e) { alert('❌ Erreur : ' + (e.code || e.message)); }
+}
+
+// ===== DEMANDES D'ACCÈS (vendeurs Google) =====
+async function chargerDemandesAcces() {
+    const el = document.getElementById('demandesAcces'); if (!el || !isAdmin) return;
+    try {
+        const snap = await getDocs(collection(db, 'accessRequests'));
+        el.innerHTML = '';
+        if (snap.empty) { const p = document.createElement('p'); p.className = 'panel-hint'; p.textContent = 'Aucune demande en attente.'; el.appendChild(p); return; }
+        snap.forEach(d => {
+            const r = d.data();
+            const row = document.createElement('div'); row.className = 'req-row';
+            const info = document.createElement('div'); info.className = 'req-info';
+            const b = document.createElement('b'); b.textContent = r.email || '(sans email)';
+            const s = document.createElement('small'); s.textContent = (r.name ? r.name + ' · ' : '') + (r.requestedAt ? new Date(r.requestedAt).toLocaleString('fr-FR') : '');
+            info.appendChild(b); info.appendChild(s);
+            const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn-success btn-small'; ok.textContent = 'Autoriser';
+            ok.addEventListener('click', () => autoriserDemande(d.id, r));
+            const no = document.createElement('button'); no.type = 'button'; no.className = 'btn-danger btn-small'; no.textContent = 'Refuser';
+            no.addEventListener('click', () => refuserDemande(d.id, r.email));
+            row.appendChild(info); row.appendChild(ok); row.appendChild(no); el.appendChild(row);
+        });
+    } catch (e) { el.innerHTML = '<p class="panel-hint" style="color:#e74c3c;">Erreur de chargement des demandes (' + (e.code || e.message) + ')</p>'; }
+}
+async function autoriserDemande(uid, r) {
+    if (!isAdmin) return;
+    try {
+        await setDoc(doc(db, 'authorizedUsers', uid), { email: (r.email || '').toLowerCase(), name: r.name || '', createdAt: new Date().toISOString(), createdBy: currentUser?.email || 'admin', role: 'saisie', method: 'google' });
+        await deleteDoc(doc(db, 'accessRequests', uid));
+        loadUsersList(); chargerDemandesAcces();
+    } catch (e) { alert('❌ Erreur : ' + (e.code || e.message)); }
+}
+async function refuserDemande(uid, email) {
+    if (!isAdmin || !confirm('Refuser la demande de ' + (email || 'cet utilisateur') + ' ?')) return;
+    try { await deleteDoc(doc(db, 'accessRequests', uid)); chargerDemandesAcces(); }
+    catch (e) { alert('❌ Erreur : ' + (e.code || e.message)); }
+}
 async function updateUIForUser(user) {
     const adminLoginBtn = document.getElementById('adminLoginBtn');
     const logoutBtn     = document.getElementById('logoutBtn');
@@ -2124,7 +2932,7 @@ async function updateUIForUser(user) {
     if (user) {
         // ── Utilisateur Firebase connecté ──────────────────────────────
         currentUser = user; isVisitor = false;
-        const adminEmails = ["yves.cerisier@orange.fr","quinquin44@gmail.com","checheux@gmail.com"];
+        const adminEmails = ["yves.cerisier@orange.fr","quinquin44@gmail.com","checheux@gmail.com","bracket.organizer@gmail.com"];
         isAdmin = adminEmails.map(normaliserEmail).includes(normaliserEmail(user.email));
 
         if (isAdmin) {
@@ -2145,7 +2953,7 @@ async function updateUIForUser(user) {
             afficherToutesLesDonnees(); mettreAJourSelects();
             changerSection('ventes');
             startRealtimeSync();
-            chargerCodeVisiteur();
+            chargerAccesVisiteurs();
         } else {
             // Vérifier que l'utilisateur est dans authorizedUsers (par UID, ou par email pour les comptes Google autorisés à l'avance)
             try {
@@ -2154,9 +2962,11 @@ async function updateUIForUser(user) {
                 if (snap.exists()) {
                     autorise = true;
                 } else if (user.email) {
-                    const q = query(collection(db, 'authorizedUsers'), where('email', '==', normaliserEmail(user.email)));
-                    const qSnap = await getDocs(q);
-                    if (!qSnap.empty) autorise = true;
+                    try {
+                        const q = query(collection(db, 'authorizedUsers'), where('email', '==', normaliserEmail(user.email)));
+                        const qSnap = await getDocs(q);
+                        if (!qSnap.empty) autorise = true;
+                    } catch (eq) { /* recherche par email refusée par les règles : on passe à la demande d'accès */ }
                 }
                 if (autorise) {
                     debugLog('→ Reconnu comme VENDEUR autorisé');
@@ -2180,7 +2990,13 @@ async function updateUIForUser(user) {
                 } else {
                     // Non autorisé : déconnexion immédiate
                     debugLog('→ NON autorisé (ni admin, ni dans authorizedUsers) → déconnexion');
+                    let demandeEnvoyee = false;
+                    try {
+                        await setDoc(doc(db, 'accessRequests', user.uid), { email: (user.email || '').toLowerCase(), name: user.displayName || '', requestedAt: new Date().toISOString() });
+                        demandeEnvoyee = true;
+                    } catch (er) { debugLog('→ demande d\'accès non enregistrée: ' + (er.code || er.message)); }
                     await signOut(auth);
+                    if (demandeEnvoyee) alert('Accès non autorisé pour le moment.\n\nVotre demande a été envoyée à l\'administrateur : une fois validée, reconnectez-vous.');
                     showAuthMsg('Acces refuse. Contactez l administrateur.', 'red');
                     afficherLogin();
                 }
@@ -2288,46 +3104,12 @@ async function validerCodeVisiteur() {
     } catch(e) { msg.style.color='#e74c3c'; msg.textContent='Erreur de connexion'; }
 }
 
-// ===== MISE À JOUR AUTOMATIQUE =====
-// Compare la date de la page chargée (document.lastModified) à celle du fichier actuellement en ligne.
-// Si une nouvelle version a été publiée : rechargement automatique (sauf écriture en cours ou saisie en cours).
-function afficherBandeauMaj() {
-    if (document.getElementById('bandeauMaj')) return;
-    const d = document.createElement('div');
-    d.id = 'bandeauMaj';
-    d.textContent = '🔄 Nouvelle version disponible : mise à jour en cours…';
-    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:20000;background:#27ae60;color:#fff;text-align:center;padding:12px;font-weight:700;font-size:15px;';
-    document.body.appendChild(d);
-}
-async function verifierNouvelleVersion() {
-    try {
-        if (ecrituresEnCours > 0 || isSaving) return;
-        const url = location.href.split('#')[0].split('?')[0] + '?t=' + Date.now();
-        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-        const lm = r.headers.get('Last-Modified');
-        if (!r.ok || !lm) return;
-        const enLigne = new Date(lm).getTime();
-        const chargee = new Date(document.lastModified).getTime();
-        if (!enLigne || !chargee || Math.abs(enLigne - chargee) < 2000) return;
-        const el = document.activeElement;
-        if (el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && el.value) return; // saisie en cours : on réessaiera
-        if (Date.now() - parseInt(sessionStorage.getItem('majAuto') || '0') < 60000) return; // anti-boucle
-        sessionStorage.setItem('majAuto', String(Date.now()));
-        afficherBandeauMaj();
-        setTimeout(() => location.reload(), 2500);
-    } catch(e) { /* hors ligne ou fichier local : on ne fait rien */ }
-}
-setTimeout(verifierNouvelleVersion, 2000);
-setInterval(verifierNouvelleVersion, 120000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) verifierNouvelleVersion(); });
-window.addEventListener('online', verifierNouvelleVersion);
-
 // ===== INIT =====
 function initialiser() {
     const auj = getDateDuJour();
     ['apportDate','achatDate','venteDate','offertDate'].forEach(id => { const el=document.getElementById(id); if(el) el.value=auj; });
     window.addEventListener('beforeunload', () => { if (!isSaving) sauvegarderDonnees(); });
-    setInterval(() => { if (!isSaving && isAdmin) debounceSauvegarde(); }, 30000);
+    setInterval(() => { if (!isSaving && (isAdmin || isSaisie)) debounceSauvegarde(); }, 30000);
     // Afficher la page de connexion par défaut
     afficherLogin();
 }
@@ -2352,7 +3134,7 @@ getRedirectResult(auth).then((result) => {
 Object.assign(window, {
     toggleLoginPanel, loginWithGoogle, loginWithEmail, addUser, addGoogleUser, removeUser, effacerDebugLog,
     ouvrirModalVisiteur, fermerModalVisiteur, validerCodeVisiteur, regenererCode, afficherFormVisiteur, cacherFormVisiteur,
-    doLogout: async () => { if(isVisitor){ isVisitor=false; await updateUIForUser(null); } else { await signOut(auth); } },
+    doLogout: async () => { if(isVisitor){ quitterVisiteur(false); } else { await signOut(auth); } },
     sauvegarderDonnees, imprimerDonnees, exporterDonnees, importerDonnees,
     demanderReset, fermerModal, reinitialiserDonnees, changerSection,
     ajouterVente, supprimerVente, activerEditionVente, annulerEditionVente, sauvegarderModificationVente,
@@ -2362,10 +3144,14 @@ Object.assign(window, {
     ajouterBoisson, supprimerBoisson, activerEditionBoisson, annulerEditionBoisson, sauvegarderModificationBoisson,
     ajouterOffert, supprimerOffert, activerEditionOffert, annulerEditionOffert, sauvegarderModificationOffert,
     trierVentes, trierAchats, trierApports, trierRemboursements, trierOfferts,
-    chargerArchives, voirArchive, fermerArchiveDetailModal, exporterArchive, exporterArchiveOuverte, supprimerArchive,
+    chargerArchives, reintegrerArchive, basculerVueCumulee, voirArchive, fermerArchiveDetailModal, exporterArchive, exporterArchiveOuverte, supprimerArchive,
     ouvrirScanner, fermerScanner, associerCodeBarreScanne, validerCodeManuel, toggleScannerCamera, toggleScannerTorch, creerNouveauProduitDepuisScan,
     declencherPhotoNouveauProduit, onPhotoNouveauProduitSelectionnee, declencherChangementPhoto, onPhotoProduitExistantSelectionnee, masquerPhotoPreview, toggleAchatGratuit,
-    ouvrirInventaireModal, fermerInventaireModal, validerInventaireEtNouvelleSaison
+    ouvrirInventaireModal, fermerInventaireModal, validerInventaireEtNouvelleSaison,
+    getBarData: () => data, calculerStock, emojiProduit, chargerDemandesAcces, autoriserDemande, refuserDemande,
+    entrerVisiteur, basculerAccesVisiteurs, chargerAccesVisiteurs, choisirDureeVisiteur,
+    creerSauvegardeManuelle, chargerSauvegardes,
+    fermerChoixPhoto, choisirPhoto
 });
 
 // Sélectionne automatiquement le contenu des champs texte/nombre au focus,
@@ -2380,5 +3166,381 @@ document.addEventListener('focus', function(e) {
 
 document.addEventListener('DOMContentLoaded', initialiser);
 </script>
+<!-- Choix de la photo d'un produit existant : appareil photo / galerie / retirer -->
+<div id="photoChoix" class="sheet-backdrop no-print" hidden onclick="if(event.target===this) fermerChoixPhoto()">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Photo du produit">
+        <h3 id="photoChoixTitre" class="sheet-title">Photo du produit</h3>
+        <button type="button" class="photo-opt" onclick="choisirPhoto('camera')"><span class="photo-ico">📷</span> Prendre une photo</button>
+        <button type="button" class="photo-opt" onclick="choisirPhoto('galerie')"><span class="photo-ico">🖼️</span> Choisir dans la galerie</button>
+        <button type="button" class="photo-opt danger" id="photoChoixRetirer" onclick="choisirPhoto('retirer')"><span class="photo-ico">🗑️</span> Retirer la photo</button>
+        <button type="button" class="sheet-close" onclick="fermerChoixPhoto()">Annuler</button>
+        <input type="file" id="inputGalerieProduitExistant" accept="image/*" style="display:none" onchange="onPhotoProduitExistantSelectionnee(event)">
+    </div>
+</div>
+
+<script>
+/* Habillage mobile / navigation — n'interfère pas avec la logique de l'appli */
+(function () {
+    var ICONS = { ventes:'fa-cash-register', offertes:'fa-gift', stock:'fa-boxes-stacked', achats:'fa-basket-shopping',
+                  boissons:'fa-beer-mug-empty', archives:'fa-box-archive', bilan:'fa-chart-pie', apports:'fa-hand-holding-dollar',
+                  remboursements:'fa-money-bill-transfer', utilisateurs:'fa-users' };
+    var LABELS = { ventes:'Ventes', offertes:'Offertes', stock:'Stock', achats:'Achats', boissons:'Produits', bilan:'Bilan', archives:'Archives',
+                   apports:'Apports', remboursements:'Rembours.', utilisateurs:'Accès' };
+    var FULL = { remboursements:'Remboursements', utilisateurs:'Utilisateurs' };
+    var isMobile = function () { return window.matchMedia('(max-width: 720px)').matches; };
+
+    /* 1. Étiquettes des cellules : permet d'afficher chaque ligne de tableau en carte sur téléphone */
+    function labelTables() {
+        document.querySelectorAll('.mobile-table table').forEach(function (t) {
+            var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) {
+                return (th.childNodes[0] ? th.childNodes[0].textContent : '').trim();
+            });
+            t.querySelectorAll('tbody tr').forEach(function (tr) {
+                Array.prototype.forEach.call(tr.children, function (td, i) {
+                    if (td.getAttribute('data-label') !== heads[i]) td.setAttribute('data-label', heads[i] || '');
+                });
+            });
+        });
+    }
+    var pending = false;
+    function scheduleLabels() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; labelTables(); }); }
+    document.querySelectorAll('.mobile-table tbody').forEach(function (tb) {
+        new MutationObserver(scheduleLabels).observe(tb, { childList: true });
+    });
+    labelTables();
+
+    /* 2. Onglets : barre en haut (bureau) / barre du bas (mobile), synchronisés avec le sélecteur d'origine */
+    var sel = document.getElementById('navSelect'), bar = document.getElementById('navBar');
+    if (sel && bar) {
+        var nav = document.createElement('nav');
+        nav.className = 'tabs-nav no-print';
+        nav.setAttribute('aria-label', 'Sections');
+        Array.prototype.forEach.call(sel.options, function (o) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('data-v', o.value);
+            b.innerHTML = '<i class="fas ' + (ICONS[o.value] || 'fa-circle') + '" aria-hidden="true"></i><span>' + (LABELS[o.value] || o.textContent) + '</span>';
+            b.addEventListener('click', function () { if (window.changerSection) window.changerSection(o.value); sync(true); });
+            nav.appendChild(b);
+        });
+        bar.appendChild(nav);
+
+        var last = '';
+        function sync(force) {
+            var saisie = document.body.classList.contains('saisie-mode');
+            var usersOpt = document.getElementById('usersNavOption');
+            var visible = 0;
+            Array.prototype.forEach.call(nav.children, function (b) {
+                var v = b.getAttribute('data-v'), hide = false;
+                if (v === 'utilisateurs' && usersOpt && usersOpt.style.display === 'none') hide = true;
+                b.hidden = hide; if (!hide) visible++;
+                var on = sel.value === v;
+                b.classList.toggle('on', on);
+                if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+                if (on && (force || last !== v)) {
+                    last = v;
+                    nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' });
+                }
+            });
+            document.body.classList.toggle('no-tabs', visible <= 1);
+        }
+        sync(true);
+        setInterval(sync, 300);
+    }
+
+    /* 3. Quantités : boutons − / + pour saisir au pouce */
+    ['venteQuantite', 'offertQuantite', 'achatQuantite'].forEach(function (id) {
+        var inp = document.getElementById(id);
+        if (!inp) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'stepper';
+        inp.parentNode.insertBefore(wrap, inp);
+        function mk(txt, d, label) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'step-btn'; b.textContent = txt; b.setAttribute('aria-label', label);
+            b.addEventListener('click', function () {
+                inp.value = Math.max(1, (parseInt(inp.value, 10) || 0) + d);
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            return b;
+        }
+        wrap.appendChild(mk('−', -1, 'Retirer 1'));
+        wrap.appendChild(inp);
+        wrap.appendChild(mk('+', 1, 'Ajouter 1'));
+        inp.setAttribute('inputmode', 'numeric');
+    });
+    /* 4. Imprimer : une icône par page (sauf Accès) + en-tête visible uniquement sur le papier */
+    var PRINTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>';
+    window.imprimerSection = function () {
+        var d = new Date().toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+        document.querySelectorAll('.print-date').forEach(function (e) { e.textContent = 'Imprimé le ' + d; });
+        window.print();
+    };
+    document.querySelectorAll('.section').forEach(function (sec) {
+        if (sec.id === 'utilisateurs') return;
+        var head = document.createElement('div');
+        head.className = 'print-head';
+        head.innerHTML = '<strong>Bar du Pickleball — Buvette RSTH</strong><span class="print-date"></span>';
+        sec.insertBefore(head, sec.firstChild);
+        var T = { ventes:'Historique des ventes', offertes:'Consommations offertes', achats:'Historique des achats', boissons:'Liste des produits',
+                  stock:'État du stock', bilan:'Bilan financier', archives:'Archives des budgets', apports:'Historique des apports', remboursements:'Historique des remboursements' };
+        var pt = document.createElement('div');
+        pt.className = 'print-title'; pt.textContent = T[sec.id] || '';
+        head.insertAdjacentElement('afterend', pt);
+        if (['ventes','offertes','achats','boissons','apports','remboursements'].indexOf(sec.id) > -1) sec.classList.add('print-hide-h3');
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'print-btn no-print';
+        b.title = 'Imprimer cette page'; b.setAttribute('aria-label', 'Imprimer cette page');
+        b.innerHTML = PRINTER;
+        b.addEventListener('click', window.imprimerSection);
+        var h2 = sec.querySelector('h2');
+        if (h2) h2.insertAdjacentElement('afterend', b); else sec.appendChild(b);
+    });
+})();
+</script>
+
+<script>
+/* Tuiles produits (Ventes, Offertes), sélecteur de produit (Achats), filtres (Stock).
+   Lit les données via getBarData()/calculerStock() ; les listes déroulantes d'origine restent dans la page (cachées)
+   et c'est toujours elles que le code de l'appli lit pour enregistrer. */
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var eur = function (n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; };
+    var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var TYPES = { boisson: 'Boissons', nourriture: 'Nourriture', autre: 'Autre' };
+    var ready = function () { return typeof window.getBarData === 'function' && typeof window.calculerStock === 'function'; };
+
+    function products() {
+        var d = window.getBarData(), st = window.calculerStock(), rank = {};
+        (d.ventes || []).forEach(function (v) { rank[v.boissonId] = (rank[v.boissonId] || 0) + v.quantite; });
+        (d.offerts || []).forEach(function (o) { rank[o.boissonId] = (rank[o.boissonId] || 0) + o.quantite; });
+        return Object.keys(st).map(function (id) {
+            var s = st[id]; return { id: Number(id), nom: s.nom, type: s.type, prix: s.prix, photo: s.photoUrl, unite: s.unite, stock: s.stockRestant, rank: rank[id] || 0 };
+        });
+    }
+    function visual(p) {
+        if (p.photo) return '<img src="' + esc(p.photo) + '" alt="" loading="lazy">';
+        return '<span class="emoji">' + (typeof window.emojiProduit === 'function' ? window.emojiProduit(p.type) : '📦') + '</span>';
+    }
+    function stockBadge(p) {
+        if (p.stock <= 0) return '<span class="badge out">Épuisé</span>';
+        if (p.stock <= 10) return '<span class="badge low">reste ' + p.stock + '</span>';
+        return '';
+    }
+
+    /* ---------- Toast ---------- */
+    var toastEl, toastT;
+    function toast(msg) {
+        if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast no-print'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+        toastEl.textContent = msg; toastEl.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+    }
+
+    /* ---------- 1. Tuiles ---------- */
+    var pickers = [];
+    function makePicker(cfg) {
+        var sel = $(cfg.select), qty = $(cfg.qty);
+        if (!sel || !qty) return;
+        var group = sel.closest('.form-group'), section = sel.closest('.section');
+        var addBtn = section.querySelector('button[onclick^="' + cfg.add + '"]');
+        sel.style.display = 'none';
+        var st = { id: null, q: '', type: 'all' }, list = [], typesSig = '';
+
+        var root = document.createElement('div'); root.className = 'tp';
+        root.innerHTML = '<div class="tp-tools" hidden><input type="search" class="tp-search" placeholder="Chercher un produit" aria-label="Chercher un produit" autocomplete="off"><div class="chips" role="group" aria-label="Type de produit"></div></div><div class="tp-grid" role="listbox" aria-label="Produits"></div><p class="tp-empty" hidden>Aucun produit trouvé.</p>';
+        group.appendChild(root);
+        var tools = root.querySelector('.tp-tools'), search = root.querySelector('.tp-search'), chips = root.querySelector('.chips'), grid = root.querySelector('.tp-grid'), empty = root.querySelector('.tp-empty');
+
+        var bar = document.createElement('div'); bar.className = 'tp-bar no-print'; bar.hidden = true;
+        bar.innerHTML = '<div class="tp-sum"></div><button type="button" class="tp-go">Enregistrer</button>';
+        if (addBtn) addBtn.insertAdjacentElement('beforebegin', bar); else section.appendChild(bar);
+        var sum = bar.querySelector('.tp-sum'), go = bar.querySelector('.tp-go');
+        go.textContent = cfg.goLabel;
+        go.addEventListener('click', function () { if (addBtn) addBtn.click(); });
+
+        function current() { return list.filter(function (p) { return p.id === st.id; })[0] || null; }
+        function qtyVal() { return parseInt(qty.value, 10) || 0; }
+
+        function drawGrid() {
+            var q = norm(st.q);
+            var items = list.filter(function (p) { return (st.type === 'all' || p.type === st.type) && (!q || norm(p.nom).indexOf(q) > -1); });
+            grid.innerHTML = items.map(function (p) {
+                return '<button type="button" class="tile' + (p.stock <= 0 ? ' is-out' : '') + '" data-id="' + p.id + '" role="option" aria-selected="false"' + (p.stock <= 0 ? ' disabled aria-disabled="true"' : '') + '>' +
+                    '<span class="tile-img">' + visual(p) + '</span><span class="tile-name">' + esc(p.nom) + '</span>' +
+                    '<span class="tile-price">' + eur(p.prix) + '</span>' + stockBadge(p) + '<span class="tile-qty" hidden></span></button>';
+            }).join('');
+            empty.hidden = items.length > 0;
+            mark();
+        }
+        function drawChips() {
+            var types = []; list.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
+            var sig = types.join('|') + '#' + st.type; if (sig === typesSig) return; typesSig = sig;
+            chips.hidden = types.length < 2;
+            chips.innerHTML = ['all'].concat(types).map(function (t) {
+                return '<button type="button" class="chip' + (st.type === t ? ' on' : '') + '" data-t="' + t + '">' + (t === 'all' ? 'Tout' : (TYPES[t] || t)) + '</button>';
+            }).join('');
+        }
+        function mark() {
+            var cur = current(), n = qtyVal();
+            Array.prototype.forEach.call(grid.children, function (t) {
+                var on = cur && Number(t.getAttribute('data-id')) === cur.id;
+                t.classList.toggle('on', !!on); t.setAttribute('aria-selected', on ? 'true' : 'false');
+                var b = t.querySelector('.tile-qty'); if (b) { b.hidden = !(on && n > 0); b.textContent = '× ' + n; }
+            });
+            if (cur) {
+                bar.hidden = false;
+                sum.innerHTML = n > 0
+                    ? '<b>' + n + ' ×</b> ' + esc(cur.nom) + ' <span>' + eur(n * cur.prix) + (cfg.valueLabel || '') + '</span>'
+                    : esc(cur.nom) + ' <span>Touchez pour ajouter</span>';
+                go.disabled = n <= 0;
+            } else { bar.hidden = true; }
+        }
+        function applySelect() {
+            var sc = list.filter(function (p) { return p.id === st.id; })[0];
+            if (sc && sc.stock <= 0) { st.id = null; if (qty.value !== '') qty.value = ''; }
+            if (st.id != null && list.some(function (p) { return p.id === st.id; })) { if (sel.value !== String(st.id)) sel.value = String(st.id); }
+            else { st.id = null; if (sel.selectedIndex !== -1) sel.selectedIndex = -1; }
+        }
+
+        grid.addEventListener('click', function (e) {
+            var t = e.target.closest('.tile'); if (!t) return;
+            var id = Number(t.getAttribute('data-id'));
+            var pr = list.filter(function (p) { return p.id === id; })[0];
+            if (!pr || pr.stock <= 0) return;
+            if (st.id === id) {
+                if (qtyVal() + 1 > pr.stock) { toast('Plus que ' + pr.stock + ' en stock'); return; }
+                qty.value = qtyVal() + 1;
+            } else { st.id = id; qty.value = 1; }
+            sel.value = String(id); applySelect(); mark();
+            if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
+        });
+        search.addEventListener('input', function () { st.q = search.value; drawGrid(); });
+        chips.addEventListener('click', function (e) {
+            var c = e.target.closest('.chip'); if (!c) return;
+            st.type = c.getAttribute('data-t'); typesSig = ''; drawChips(); drawGrid();
+        });
+        qty.addEventListener('input', function () {
+            var cur = current();
+            if (cur && qtyVal() > cur.stock) { qty.value = cur.stock > 0 ? cur.stock : ''; toast('Plus que ' + cur.stock + ' en stock'); }
+            mark();
+        });
+        if (addBtn) addBtn.addEventListener('click', function () {
+            var cur = current(), n = qtyVal();
+            setTimeout(function () { if (cur && n > 0 && qty.value === '') { toast('✓ ' + n + ' × ' + cur.nom + ' — ' + eur(n * cur.prix)); mark(); } }, 90);
+        }, true);
+
+        pickers.push({
+            refresh: function (items) {
+                // disponibles d'abord (les plus vendus en tête), produits épuisés tout à la fin
+                list = items.slice().sort(function (a, b) { return ((a.stock <= 0) - (b.stock <= 0)) || (b.rank - a.rank) || a.nom.localeCompare(b.nom, 'fr'); });
+                tools.hidden = list.length <= 8;
+                drawChips(); drawGrid(); applySelect(); mark();
+            },
+            tick: function () { applySelect(); mark(); }
+        });
+    }
+
+    /* ---------- 2. Sélecteur de produit (Achats) ---------- */
+    var combo = null;
+    function makeCombo() {
+        var sel = $('achatBoisson'); if (!sel) return;
+        var row = sel.closest('.field-with-scan') || sel.parentNode;
+        sel.style.display = 'none';
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'combo-btn';
+        btn.innerHTML = '<span class="combo-img"></span><span class="combo-name">Choisir un produit</span><svg viewBox="0 0 14 9" width="14" height="9" aria-hidden="true"><path d="M1 1.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        row.insertBefore(btn, sel);
+
+        var back = document.createElement('div'); back.className = 'sheet-backdrop no-print'; back.hidden = true;
+        back.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Choisir un produit"><div class="sheet-head"><input type="search" class="sheet-search" placeholder="Chercher un produit" autocomplete="off"><button type="button" class="sheet-close">Fermer</button></div><div class="sheet-list"></div></div>';
+        document.body.appendChild(back);
+        var search = back.querySelector('.sheet-search'), listEl = back.querySelector('.sheet-list'), list = [];
+
+        function label() {
+            var p = list.filter(function (x) { return String(x.id) === sel.value; })[0];
+            btn.querySelector('.combo-name').textContent = p ? p.nom : 'Choisir un produit';
+            btn.querySelector('.combo-img').innerHTML = p ? visual(p) : '';
+            btn.classList.toggle('has', !!p);
+        }
+        function draw() {
+            var q = norm(search.value);
+            var items = list.filter(function (p) { return !q || norm(p.nom).indexOf(q) > -1; });
+            listEl.innerHTML = items.map(function (p) {
+                return '<button type="button" class="sheet-row' + (String(p.id) === sel.value ? ' on' : '') + '" data-id="' + p.id + '"><span class="tile-img">' + visual(p) + '</span>' +
+                    '<span class="sheet-txt"><b>' + esc(p.nom) + '</b><small>' + eur(p.prix) + ' · stock ' + p.stock + '</small></span></button>';
+            }).join('') || '<p class="tp-empty">Aucun produit trouvé.</p>';
+        }
+        function open() { search.value = ''; draw(); back.hidden = false; document.body.classList.add('sheet-open'); setTimeout(function () { search.focus(); }, 60); }
+        function close() { back.hidden = true; document.body.classList.remove('sheet-open'); }
+        btn.addEventListener('click', open);
+        back.addEventListener('click', function (e) { if (e.target === back || e.target.closest('.sheet-close')) close(); });
+        search.addEventListener('input', draw);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !back.hidden) close(); });
+        listEl.addEventListener('click', function (e) {
+            var r = e.target.closest('.sheet-row'); if (!r) return;
+            sel.value = r.getAttribute('data-id'); sel.dispatchEvent(new Event('change', { bubbles: true })); label(); close();
+            var q = $('achatQuantite'); if (q) setTimeout(function () { q.focus(); }, 80);
+        });
+        combo = { refresh: function (items) { list = items.slice().sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); }); label(); if (!back.hidden) draw(); }, tick: label };
+    }
+
+    /* ---------- 3. Filtres du Stock ---------- */
+    var stockTools = null;
+    function makeStockTools() {
+        var listEl = $('listeStock'); if (!listEl) return;
+        var el = document.createElement('div'); el.className = 'stock-tools no-print';
+        el.innerHTML = '<input type="search" class="tp-search" placeholder="Chercher un produit" aria-label="Chercher un produit" autocomplete="off"><div class="chips"></div><p class="stock-count" aria-live="polite"></p>';
+        listEl.parentNode.insertBefore(el, listEl);
+        var search = el.querySelector('input'), chips = el.querySelector('.chips'), count = el.querySelector('.stock-count');
+        var st = { q: '', mode: 'all' }, types = {}, sig = '';
+        function drawChips(items) {
+            var ts = []; items.forEach(function (p) { types[p.nom] = p.type; if (ts.indexOf(p.type) < 0) ts.push(p.type); });
+            var modes = [['all', 'Tout'], ['low', 'Stock faible'], ['out', 'Épuisé']].concat(ts.length > 1 ? ts.map(function (t) { return ['t:' + t, TYPES[t] || t]; }) : []);
+            var s = modes.join('|') + '#' + st.mode; if (s === sig) return; sig = s;
+            chips.innerHTML = modes.map(function (m) { return '<button type="button" class="chip' + (st.mode === m[0] ? ' on' : '') + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('');
+        }
+        function apply() {
+            var q = norm(st.q), shown = 0, cards = listEl.querySelectorAll('.stock-card');
+            Array.prototype.forEach.call(cards, function (c) {
+                var h = c.querySelector('h4'), name = h ? h.textContent : c.textContent, ok = true;
+                if (q && norm(name).indexOf(q) < 0) ok = false;
+                if (st.mode === 'low' && !c.classList.contains('stock-low')) ok = false;
+                if (st.mode === 'out' && !c.classList.contains('stock-out')) ok = false;
+                if (st.mode.indexOf('t:') === 0 && types[name] !== st.mode.slice(2)) ok = false;
+                c.style.display = ok ? '' : 'none'; if (ok) shown++;
+            });
+            count.textContent = cards.length ? (shown === cards.length ? cards.length + ' produits' : shown + ' sur ' + cards.length + ' produits') : '';
+        }
+        search.addEventListener('input', function () { st.q = search.value; apply(); });
+        chips.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (!c) return; st.mode = c.getAttribute('data-m'); sig = ''; drawChips(window.__items || []); apply(); });
+        new MutationObserver(apply).observe(listEl, { childList: true });
+        stockTools = { refresh: function (items) { window.__items = items; drawChips(items); apply(); } };
+    }
+
+    /* ---------- Initialisation + rafraîchissement ---------- */
+    makePicker({ select: 'venteBoisson', qty: 'venteQuantite', add: 'ajouterVente', goLabel: 'Enregistrer' });
+    makePicker({ select: 'offertBoisson', qty: 'offertQuantite', add: 'ajouterOffert', goLabel: 'Offrir', valueLabel: ' de valeur' });
+    makeCombo();
+    makeStockTools();
+
+    var lastSig = '';
+    function sig() {
+        var d = window.getBarData(), s = function (a) { return (a || []).reduce(function (t, x) { return t + (x.quantite || 0); }, 0); };
+        return JSON.stringify([(d.boissons || []).map(function (b) { return [b.id, b.nom, b.prix, b.type, b.photoUrl ? b.photoUrl.length : 0, b.stockInitial || 0, b.archive ? 1 : 0]; }),
+            (d.achats || []).length, (d.ventes || []).length, (d.offerts || []).length, s(d.achats), s(d.ventes), s(d.offerts)]);
+    }
+    setInterval(function () {
+        if (document.hidden || !ready()) return;
+        var s = sig();
+        if (s !== lastSig) {
+            lastSig = s; var items = products();
+            pickers.forEach(function (p) { p.refresh(items); });
+            if (combo) combo.refresh(items);
+            if (stockTools) stockTools.refresh(items);
+        } else { pickers.forEach(function (p) { p.tick(); }); if (combo) combo.tick(); }
+    }, 400);
+})();
+</script>
+
 </body>
 </html>
