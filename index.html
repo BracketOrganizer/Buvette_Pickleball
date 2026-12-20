@@ -1001,7 +1001,8 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
     <div id="bilan" class="section" style="display:none;">
         <h2>📊 Bilan financier</h2>
         <div class="summary-grid">
-            <div class="summary-card"><h3>Total Apports</h3><p id="totalApportsBilan">0.00 €</p></div>
+            <div class="summary-card"><h3>Total Apports</h3><p id="totalApportsBilan">0.00 €</p><small style="font-size:10px;">à rembourser aux contributeurs</small></div>
+            <div class="summary-card"><h3>Report année précédente</h3><p id="totalReportBilan">0.00 €</p><small style="font-size:10px;">trésorerie reportée, non remboursable</small></div>
             <div class="summary-card"><h3>Total Dépenses</h3><p id="totalDepensesBilan">0.00 €</p></div>
             <div class="summary-card"><h3>Total Recettes</h3><p id="totalRecettesBilan">0.00 €</p></div>
             <div class="summary-card"><h3>Total Remboursements</h3><p id="totalRemboursementsBilan">0.00 €</p></div>
@@ -1009,7 +1010,7 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
             <div class="summary-card"><h3>Coût des Ventes</h3><p id="coutVentesBilan">0.00 €</p><small style="font-size:10px;">coût d'achat des produits vendus</small></div>
             <div class="summary-card"><h3>Coût des Offres</h3><p id="coutOffertsBilan">0.00 €</p><small style="font-size:10px;">coût d'achat des produits offerts</small></div>
             <div class="summary-card"><h3>Bénéfice Net</h3><p id="beneficeBilan">0.00 €</p><small style="font-size:10px;">Recettes - (Coût des ventes + Coût des offres)</small></div>
-            <div class="summary-card"><h3>Solde Disponible</h3><p id="soldeDisponibleBilan">0.00 €</p><small style="font-size:10px;">Apports + Recettes - Dépenses - Remboursements</small></div>
+            <div class="summary-card"><h3>Solde Disponible</h3><p id="soldeDisponibleBilan">0.00 €</p><small style="font-size:10px;">Report + Apports + Recettes - Dépenses - Remboursements</small></div>
             <div class="summary-card"><h3>Vérification</h3><p id="verificationBilan">✓ OK</p><small style="font-size:10px;">Solde doit = Apports + (Recettes - Dépenses) - Remboursements</small></div>
         </div>
         <h3>Détails par contributeur</h3>
@@ -1056,6 +1057,7 @@ var Module=typeof Module!="undefined"?Module:{};var ENVIRONMENT_IS_WEB=!!globalT
         <div class="form-group"><label>Nom du contributeur</label><input type="text" id="apportNom" placeholder="Ex: Jean Dupont"></div>
         <div class="form-group"><label>Montant (€)</label><input type="number" id="apportMontant" placeholder="Ex: 100" step="0.01" inputmode="decimal"></div>
         <div class="form-group"><label>Date</label><input type="date" id="apportDate"></div>
+        <div class="form-group"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="apportReport" style="width:auto;margin:0;"> Report de l'année précédente (trésorerie de départ, à ne PAS rembourser)</label></div>
         <button class="no-print" onclick="ajouterApport()"><i class="fas fa-plus"></i> Ajouter l'apport</button>
         <h3>Historique des apports</h3>
         <div class="mobile-table">
@@ -1538,7 +1540,8 @@ function getCoutAchatMoyenDepuis(achats, boissonId, boissons) {
     return qte > 0 ? cout / qte : 0;
 }
 function calculerBilanDepuis(d) {
-    const totalApports = d.apports.reduce((s,a) => s+a.montant, 0);
+    const totalReport = d.apports.filter(a => a.report).reduce((s,a) => s+a.montant, 0);
+    const totalApports = d.apports.filter(a => !a.report).reduce((s,a) => s+a.montant, 0);
     const totalDepenses = d.achats.reduce((s,a) => s+a.total, 0);
     const totalRecettes = d.ventes.reduce((s,v) => s+v.total, 0);
     const totalRemboursements = d.remboursements.reduce((s,r) => s+r.montant, 0);
@@ -1546,11 +1549,11 @@ function calculerBilanDepuis(d) {
     d.offerts.forEach(o => { totalOffertsValeurVente += o.valeurVente; coutTotalOfferts += o.quantite * getCoutAchatMoyenDepuis(d.achats, o.boissonId, d.boissonsSnapshot); });
     d.ventes.forEach(v => { coutTotalVentes += v.quantite * getCoutAchatMoyenDepuis(d.achats, v.boissonId, d.boissonsSnapshot); });
     const beneficeNet = totalRecettes - (coutTotalVentes + coutTotalOfferts);
-    const soldeDisponible = totalApports + totalRecettes - totalDepenses - totalRemboursements;
+    const soldeDisponible = totalReport + totalApports + totalRecettes - totalDepenses - totalRemboursements;
     const contributeurs = {};
-    d.apports.forEach(a => { if(!contributeurs[a.nom]) contributeurs[a.nom]={totalApporte:0,totalRembourse:0}; contributeurs[a.nom].totalApporte+=a.montant; });
+    d.apports.filter(a => !a.report).forEach(a => { if(!contributeurs[a.nom]) contributeurs[a.nom]={totalApporte:0,totalRembourse:0}; contributeurs[a.nom].totalApporte+=a.montant; });
     d.remboursements.forEach(r => { if(!contributeurs[r.contributeurNom]) contributeurs[r.contributeurNom]={totalApporte:0,totalRembourse:0}; contributeurs[r.contributeurNom].totalRembourse+=r.montant; });
-    return { totalApports, totalDepenses, totalRecettes, totalRemboursements, totalOffertsValeurVente, coutTotalVentes, coutTotalOfferts, beneficeNet, soldeDisponible, contributeurs };
+    return { totalReport, totalApports, totalDepenses, totalRecettes, totalRemboursements, totalOffertsValeurVente, coutTotalVentes, coutTotalOfferts, beneficeNet, soldeDisponible, contributeurs };
 }
 async function chargerArchives() {
     const container = document.getElementById('listeArchives');
@@ -1607,6 +1610,7 @@ function voirArchive(id) {
     document.getElementById('archiveDetailTitre').textContent = '🗄️ ' + (a.nom || 'Budget');
     document.getElementById('archiveDetailGrid').innerHTML = `
         <div class="summary-card"><h3>Total Apports</h3><p>${bilan.totalApports.toFixed(2)} €</p></div>
+        ${bilan.totalReport ? `<div class="summary-card"><h3>Report année précédente</h3><p>${bilan.totalReport.toFixed(2)} €</p></div>` : ''}
         <div class="summary-card"><h3>Total Dépenses</h3><p>${bilan.totalDepenses.toFixed(2)} €</p></div>
         <div class="summary-card"><h3>Total Recettes</h3><p>${bilan.totalRecettes.toFixed(2)} €</p></div>
         <div class="summary-card"><h3>Remboursements</h3><p>${bilan.totalRemboursements.toFixed(2)} €</p></div>
@@ -2288,11 +2292,13 @@ function supprimerAchat(id) {
 
 // ===== APPORTS =====
 function ajouterApport() {
-    const nom = document.getElementById('apportNom').value.trim();
+    const report = document.getElementById('apportReport').checked;
+    const nom = document.getElementById('apportNom').value.trim() || (report ? 'Report année précédente' : '');
     const montant = parseFloat(document.getElementById('apportMontant').value);
     const date = document.getElementById('apportDate').value;
     if (!nom || !montant || montant<=0 || !date) { alert('❌ Veuillez remplir tous les champs'); return; }
-    data.apports.push({ id: Date.now(), nom, montant, date });
+    const ap = { id: Date.now(), nom, montant, date }; if (report) ap.report = true;
+    data.apports.push(ap); document.getElementById('apportReport').checked = false;
     trierDonneesParDate();
     document.getElementById('apportNom').value = ''; document.getElementById('apportMontant').value = '';
     afficherApports(); mettreAJourSelects(); debounceSauvegarde();
@@ -2308,8 +2314,9 @@ function afficherApports() {
                 <input type="date" id="edit-apport-date-${a.id}" class="edit-date" value="${a.date}" style="display:none">
             </td>
             <td>
-                <span id="apport-nom-${a.id}">${a.nom}</span>
+                <span id="apport-nom-${a.id}">${a.report ? '🔁 ' : ''}${a.nom}</span>
                 <input type="text" id="edit-apport-nom-${a.id}" class="edit-input" value="${a.nom}" style="display:none">
+                <br><button type="button" class="btn-small no-print" style="width:auto;margin:4px 0 0;min-height:28px;padding:2px 8px;font-size:11px;" onclick="basculerReport(${a.id})">${a.report ? 'Retirer « report »' : 'Marquer comme report'}</button>
             </td>
             <td>
                 <span id="apport-montant-${a.id}">${a.montant.toFixed(2)} €</span>
@@ -2338,6 +2345,11 @@ function sauvegarderModificationApport(id) {
     const a = data.apports.find(x => x.id === id);
     if (a) { a.date = date; a.nom = nom; a.montant = montant; }
     trierDonneesParDate(); afficherApports(); mettreAJourSelects(); debounceSauvegarde();
+}
+function basculerReport(id) {
+    const a = data.apports.find(x => x.id === id); if (!a) return;
+    if (a.report) delete a.report; else a.report = true;
+    afficherApports(); mettreAJourSelects(); calculerBilan(); debounceSauvegarde();
 }
 function trierApports() { triApports = triApports==='desc'?'asc':'desc'; afficherApports(); }
 function supprimerApport(id) {
@@ -2472,7 +2484,8 @@ function supprimerOffert(id) {
 
 // ===== BILAN =====
 function calculerBilan() {
-    const totalApports = data.apports.reduce((s,a) => s+a.montant, 0);
+    const totalReport = data.apports.filter(a => a.report).reduce((s,a) => s+a.montant, 0);
+    const totalApports = data.apports.filter(a => !a.report).reduce((s,a) => s+a.montant, 0);
     const totalDepenses = data.achats.reduce((s,a) => s+a.total, 0);
     const totalRecettes = data.ventes.reduce((s,v) => s+v.total, 0);
     const totalRemboursements = data.remboursements.reduce((s,r) => s+r.montant, 0);
@@ -2480,10 +2493,11 @@ function calculerBilan() {
     data.offerts.forEach(o => { totalOffertsValeurVente += o.valeurVente; coutTotalOfferts += o.quantite * getCoutAchatMoyen(o.boissonId); });
     data.ventes.forEach(v => { coutTotalVentes += v.quantite * getCoutAchatMoyen(v.boissonId); });
     const beneficeNet = totalRecettes - (coutTotalVentes + coutTotalOfferts);
-    const soldeDisponible = totalApports + totalRecettes - totalDepenses - totalRemboursements;
-    const difference = totalApports - totalDepenses - totalRemboursements + totalRecettes;
+    const soldeDisponible = totalReport + totalApports + totalRecettes - totalDepenses - totalRemboursements;
+    const difference = totalReport + totalApports - totalDepenses - totalRemboursements + totalRecettes;
     const verificationOK = Math.abs(soldeDisponible - difference) < 0.01;
     document.getElementById('totalApportsBilan').textContent = totalApports.toFixed(2)+' €';
+    document.getElementById('totalReportBilan').textContent = totalReport.toFixed(2)+' €';
     document.getElementById('totalDepensesBilan').textContent = totalDepenses.toFixed(2)+' €';
     document.getElementById('totalRecettesBilan').textContent = totalRecettes.toFixed(2)+' €';
     document.getElementById('totalRemboursementsBilan').textContent = totalRemboursements.toFixed(2)+' €';
@@ -2501,7 +2515,7 @@ function calculerBilan() {
 function afficherDetailsContributeurs() {
     const tbody = document.getElementById('tbodyContributeurs'); tbody.innerHTML = '';
     const contributeurs = {};
-    data.apports.forEach(a => { if(!contributeurs[a.nom]) contributeurs[a.nom]={totalApporte:0,totalRembourse:0}; contributeurs[a.nom].totalApporte+=a.montant; });
+    data.apports.filter(a => !a.report).forEach(a => { if(!contributeurs[a.nom]) contributeurs[a.nom]={totalApporte:0,totalRembourse:0}; contributeurs[a.nom].totalApporte+=a.montant; });
     data.remboursements.forEach(r => { if(!contributeurs[r.contributeurNom]) contributeurs[r.contributeurNom]={totalApporte:0,totalRembourse:0}; contributeurs[r.contributeurNom].totalRembourse+=r.montant; });
     Object.keys(contributeurs).forEach(nom => {
         const c = contributeurs[nom];
@@ -2516,7 +2530,7 @@ function mettreAJourSelects() {
         data.boissons.filter(b => !b.archive).forEach(b => { const o = document.createElement('option'); o.value=b.id; o.textContent=`${b.nom} (${b.prix.toFixed(2)}€)`; sel.appendChild(o); });
     });
     const selR = document.getElementById('remboursementContributeur'); selR.innerHTML = '';
-    [...new Set(data.apports.map(a => a.nom))].forEach(nom => { selR.innerHTML += `<option value="${nom}">${nom}</option>`; });
+    [...new Set(data.apports.filter(a => !a.report).map(a => a.nom))].forEach(nom => { selR.innerHTML += `<option value="${nom}">${nom}</option>`; });
 }
 function afficherToutesLesDonnees() {
     afficherApports(); afficherBoissons(); afficherProduitsRetires(); afficherAchats(); afficherVentes();
@@ -2877,9 +2891,17 @@ async function chargerSauvegardes() {
             info.appendChild(t); info.appendChild(s);
             const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-warning btn-small'; b.textContent = 'Restaurer';
             b.addEventListener('click', () => restaurerSauvegarde(it.id));
-            row.appendChild(info); row.appendChild(b); el.appendChild(row);
+            const del = document.createElement('button'); del.type = 'button'; del.className = 'btn-small'; del.style.cssText = 'background:#c0392b;color:#fff;width:auto;'; del.textContent = '🗑️ Supprimer'; del.title = 'Supprimer cette sauvegarde';
+            del.addEventListener('click', () => supprimerSauvegarde(it.id, new Date(it.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })));
+            row.appendChild(info); row.appendChild(b); row.appendChild(del); el.appendChild(row);
         });
     } catch (e) { el.innerHTML = '<p class="panel-hint" style="color:#e74c3c;">Erreur de chargement (' + (e.code || e.message) + ')</p>'; }
+}
+async function supprimerSauvegarde(id, quand) {
+    if (!isAdmin) return;
+    if (!confirm('Supprimer définitivement la sauvegarde du ' + quand + ' ?\n\nCette action est irréversible.')) return;
+    try { await deleteDoc(doc(db, 'buvetteBackups', id)); chargerSauvegardes(); }
+    catch (e) { alert('❌ Suppression impossible : ' + (e.code || e.message)); }
 }
 async function restaurerSauvegarde(id) {
     if (!isAdmin) return;
@@ -3156,7 +3178,7 @@ Object.assign(window, {
     ajouterBoisson, supprimerBoisson, activerEditionBoisson, annulerEditionBoisson, sauvegarderModificationBoisson,
     ajouterOffert, supprimerOffert, activerEditionOffert, annulerEditionOffert, sauvegarderModificationOffert,
     trierVentes, trierAchats, trierApports, trierRemboursements, trierOfferts,
-    chargerArchives, reintegrerArchive, basculerVueCumulee, voirArchive, fermerArchiveDetailModal, exporterArchive, exporterArchiveOuverte, supprimerArchive,
+    chargerArchives, basculerReport, supprimerSauvegarde, reintegrerArchive, basculerVueCumulee, voirArchive, fermerArchiveDetailModal, exporterArchive, exporterArchiveOuverte, supprimerArchive,
     ouvrirScanner, fermerScanner, associerCodeBarreScanne, validerCodeManuel, toggleScannerCamera, toggleScannerTorch, creerNouveauProduitDepuisScan,
     declencherPhotoNouveauProduit, onPhotoNouveauProduitSelectionnee, declencherChangementPhoto, onPhotoProduitExistantSelectionnee, masquerPhotoPreview, toggleAchatGratuit,
     ouvrirInventaireModal, fermerInventaireModal, validerInventaireEtNouvelleSaison,
